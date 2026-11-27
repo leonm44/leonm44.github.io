@@ -29,9 +29,12 @@ export function correlationMatrix(seriesById, window = 252) {
   };
 }
 
-export const OUT =new URL('../../src/data/market.json', import.meta.url);
+export const OUT = new URL('../../src/data/market.json', import.meta.url);
 
-/** seriesById: { [etfId]: [{d,o,h,l,c,v}] } sorted by date ascending. */
+/**
+ * seriesById: { [etfId]: [{d,o,h,l,c,v}] } sorted by date ascending.
+ * source: data source description shown in the footer, as { en, fr }.
+ */
 export async function writeMarket(seriesById, { source, sample = false }) {
   const etfs = {};
   for (const [id, bars] of Object.entries(seriesById)) etfs[id] = analyze(bars);

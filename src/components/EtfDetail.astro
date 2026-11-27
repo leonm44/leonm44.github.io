@@ -1,22 +1,31 @@
 ---
 import CandleChart from './CandleChart.astro';
-import { pct, eur, num, tone, url } from '../lib/format';
+import { formatters, tone } from '../lib/format';
+import { localizedUrl, useTranslations, type Lang } from '../i18n';
+import { pick } from '../i18n/localize.mjs';
 
 interface Props {
+  /** Localized ETF record (etfsIn(lang)). */
   etf: any;
   m: any;
+  lang: Lang;
 }
-const { etf, m } = Astro.props;
+const { etf, m, lang } = Astro.props;
+const t = useTranslations(lang);
+const { pct, percent, eur, num, shortDate, dataDate } = formatters(lang);
 const stats = [
-  { k: 'Last close', v: eur(m.last) },
-  { k: '1 month', v: pct(m.perf.m1), t: tone(m.perf.m1) },
-  { k: '3 months', v: pct(m.perf.m3), t: tone(m.perf.m3) },
-  { k: 'Year to date', v: pct(m.perf.ytd), t: tone(m.perf.ytd) },
-  { k: '1 year', v: pct(m.perf.y1), t: tone(m.perf.y1) },
-  { k: 'Volatility (3M, ann.)', v: m.vol === null ? '—' : `${(m.vol * 100).toFixed(1)}%` },
-  { k: 'Max drawdown (1Y)', v: pct(m.mdd1y), t: 'down' },
-  { k: '52-week range', v: `${num(m.low52)} – ${num(m.high52)}` },
+  { k: t('detail.lastClose'), v: eur(m.last) },
+  { k: t('detail.m1'), v: pct(m.perf.m1), t: tone(m.perf.m1) },
+  { k: t('detail.m3'), v: pct(m.perf.m3), t: tone(m.perf.m3) },
+  { k: t('detail.ytd'), v: pct(m.perf.ytd), t: tone(m.perf.ytd) },
+  { k: t('detail.y1'), v: pct(m.perf.y1), t: tone(m.perf.y1) },
+  { k: t('detail.vol'), v: percent(m.vol) },
+  { k: t('detail.mdd'), v: pct(m.mdd1y), t: 'down' },
+  { k: t('detail.range'), v: `${num(m.low52)} – ${num(m.high52)}` },
 ];
+const methodology = localizedUrl(lang, '/methodology');
+// Pattern ids from the pipeline: 'marubozu-bull' / 'marubozu-bear' share the 'marubozu' explanation.
+const patternHref = m.pattern && localizedUrl(lang, `/candlesticks#${m.pattern.id.replace(/-(bull|bear)$/, '')}`);
 ---
 
 <article id={etf.id} class="detail">
@@ -28,7 +37,7 @@ const stats = [
     </div>
     <div class="facts mono">
       <span class="pill">{etf.kind}</span>
-      <span class="pill">Index: {etf.index}</span>
+      <span class="pill">{t('detail.index')(etf.index)}</span>
       <span class="pill">{etf.replication}</span>
     </div>
   </header>
@@ -37,11 +46,11 @@ const stats = [
 
   <div class="layout">
     <div class="panel chart-panel">
-      <CandleChart bars={m.chart} label={etf.short} />
+      <CandleChart bars={m.chart} label={etf.short} lang={lang} />
     </div>
     <aside class="side">
       <div class="panel">
-        <h3>Key numbers</h3>
+        <h3>{t('detail.keyNumbers')}</h3>
         <dl class="stats">
           {stats.map((s) => (
             <div>
@@ -51,22 +60,22 @@ const stats = [
           ))}
         </dl>
         <p class="faint base">
-          Performance from the closes of {m.perfBase.m1} (1M), {m.perfBase.m3} (3M) and {m.perfBase.y1} (1Y).
+          {t('detail.perfBase')(shortDate(m.perfBase.m1), shortDate(m.perfBase.m3), shortDate(m.perfBase.y1))}
         </p>
       </div>
       <div class="panel">
-        <h3>What the indicators say</h3>
+        <h3>{t('detail.reading')}</h3>
         <ul class="reading">
-          {m.summary.map((line: string) => <li>{line}</li>)}
+          {pick(m.summary, lang).map((line: string) => <li>{line}</li>)}
         </ul>
         {
           m.pattern && (
             <p class="pattern">
-              Last candle: <a href={url(`/candlesticks#${m.pattern.id.replace(/-(bull|bear)$/, '')}`)}>{m.pattern.name}</a>
+              {t('detail.lastCandle')} <a href={patternHref}>{pick(m.pattern.name, lang)}</a>
             </p>
           )
         }
-        <p class="faint auto">Generated automatically from the rules described in <a href={url('/methodology')}>Methodology</a>. Data as of {m.asOf}.</p>
+        <p class="faint auto" set:html={t('detail.auto.html')(methodology, dataDate(m.asOf))} />
       </div>
     </aside>
   </div>

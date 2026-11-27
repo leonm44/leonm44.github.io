@@ -1,8 +1,9 @@
 // Turns a raw daily OHLCV series into everything the site displays:
 // performance, risk, indicators, a detected candlestick pattern and a short
-// rule-based summary written in plain English.
+// rule-based summary in English and French (see commentary.mjs).
 
 import { sma, rsi, macd, volatility, maxDrawdown } from './indicators.mjs';
+import { buildSummaries, PATTERN_NAMES } from './commentary.mjs';
 
 const CHART_BARS = 130; // ~6 months of sessions shown in candlestick charts
 const SPARK_BARS = 252; // ~1 year for sparklines
@@ -40,8 +41,13 @@ function lastCloseBeforeYear(bars, year) {
   return null;
 }
 
-/** Classic single and two-candle patterns, checked on the last session. */
+/** Classic single and two-candle patterns, checked on the last session: { id, name: { en, fr } }. */
 export function detectPattern(bars) {
+  const id = detectPatternId(bars);
+  return id ? { id, name: PATTERN_NAMES[id] } : null;
+}
+
+function detectPatternId(bars) {
   if (bars.length < 2) return null;
   const cur = bars[bars.length - 1];
   const prev = bars[bars.length - 2];
@@ -52,17 +58,16 @@ export function detectPattern(bars) {
   const prevBull = prev.c > prev.o;
   const curBull = cur.c > cur.o;
 
-  if (!prevBull && curBull && cur.o <= prev.c && cur.c >= prev.o)
-    return { id: 'bullish-engulfing', name: 'Bullish engulfing' };
-  if (prevBull && !curBull && cur.o >= prev.c && cur.c <= prev.o)
-    return { id: 'bearish-engulfing', name: 'Bearish engulfing' };
-  if (body / range < 0.1) return { id: 'doji', name: 'Doji' };
-  if (lower >= 2 * body && upper <= body * 0.5) return { id: 'hammer', name: 'Hammer-shaped candle' };
-  if (upper >= 2 * body && lower <= body * 0.5) return { id: 'shooting-star', name: 'Shooting-star-shaped candle' };
-  if (body / range > 0.8) return { id: curBull ? 'marubozu-bull' : 'marubozu-bear', name: curBull ? 'Strong bullish candle' : 'Strong bearish candle' };
+  if (!prevBull && curBull && cur.o <= prev.c && cur.c >= prev.o) return 'bullish-engulfing';
+  if (prevBull && !curBull && cur.o >= prev.c && cur.c <= prev.o) return 'bearish-engulfing';
+  if (body / range < 0.1) return 'doji';
+  if (lower >= 2 * body && upper <= body * 0.5) return 'hammer';
+  if (upper >= 2 * body && lower <= body * 0.5) return 'shooting-star';
+  if (body / range > 0.8) return curBull ? 'marubozu-bull' : 'marubozu-bear';
   return null;
 }
 
+// trend and rsiZone are stable codes; the site translates them for display.
 function trendLabel(close, s50, s200) {
   if (s50 === null || s200 === null) return 'n/a';
   if (close > s50 && s50 > s200) return 'Uptrend';
@@ -87,44 +92,6 @@ function recentCross(s50, s200, lookback = 20) {
     if (now < 0 && before >= 0) return { type: 'death', sessionsAgo: s50.length - 1 - i };
   }
   return null;
-}
-
-const fmtPct = (v) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
-
-function buildSummary(m) {
-  const s = [];
-  if (m.trend === 'Uptrend')
-    s.push('The price trades above its 50-day average, which is itself above the 200-day average: the classic definition of an uptrend.');
-  else if (m.trend === 'Downtrend')
-    s.push('The price trades below its 50-day average, which is itself below the 200-day average: the classic definition of a downtrend.');
-  else if (m.trend === 'Mixed')
-    s.push('The price and its 50- and 200-day averages are not aligned: no clear trend, the market is hesitating or turning.');
-
-  if (m.cross)
-    s.push(
-      m.cross.type === 'golden'
-        ? `A "golden cross" (50-day average crossing above the 200-day) happened ${m.cross.sessionsAgo} session(s) ago.`
-        : `A "death cross" (50-day average crossing below the 200-day) happened ${m.cross.sessionsAgo} session(s) ago.`,
-    );
-
-  if (m.rsi !== null) {
-    const r = m.rsi.toFixed(0);
-    if (m.rsiZone === 'Overbought') s.push(`RSI at ${r}: the recent rise has been fast, often followed by a pause.`);
-    else if (m.rsiZone === 'Oversold') s.push(`RSI at ${r}: the recent fall has been steep, selling pressure may be running out.`);
-    else s.push(`RSI at ${r}: momentum is neither stretched up nor down.`);
-  }
-
-  if (m.macdHist !== null)
-    s.push(
-      m.macdHist > 0
-        ? 'MACD is above its signal line: short-term momentum is improving.'
-        : 'MACD is below its signal line: short-term momentum is fading.',
-    );
-
-  if (m.perf.y1 !== null && m.vol !== null)
-    s.push(`Over one year: ${fmtPct(m.perf.y1)}, with an annualised volatility of ${(m.vol * 100).toFixed(0)}%.`);
-
-  return s;
 }
 
 export function analyze(bars) {
@@ -169,7 +136,7 @@ export function analyze(bars) {
   metrics.rsiZone = rsiZone(metrics.rsi);
   metrics.cross = recentCross(s50, s200);
   metrics.pattern = detectPattern(bars);
-  metrics.summary = buildSummary(metrics);
+  metrics.summary = buildSummaries(metrics); // { en: [...], fr: [...] }
 
   const from = Math.max(0, n - CHART_BARS);
   const chart = bars.slice(from).map((b, k) => {

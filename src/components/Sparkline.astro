@@ -1,10 +1,12 @@
 ---
 interface Props {
   values: number[];
+  /** Accessible name, already translated. */
+  label: string;
   width?: number;
   height?: number;
 }
-const { values, width = 280, height = 64 } = Astro.props;
+const { values, label, width = 280, height = 64 } = Astro.props;
 const min = Math.min(...values);
 const max = Math.max(...values);
 const x = (i: number) => (i / (values.length - 1)) * width;
@@ -16,7 +18,7 @@ const color = up ? 'var(--up)' : 'var(--down)';
 const id = `sg${Math.random().toString(36).slice(2, 8)}`;
 ---
 
-<svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" class="spark" role="img" aria-label="One-year price trend">
+<svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" class="spark" role="img" aria-label={label}>
   <defs>
     <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color={color} stop-opacity="0.28"></stop>

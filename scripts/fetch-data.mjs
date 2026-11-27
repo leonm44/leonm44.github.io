@@ -42,7 +42,10 @@ if (errors.length) {
   process.exit(1);
 }
 
-const payload = await writeMarket(series, { source: `${[...used].join(' + ')} (daily bars, Euronext Paris, EUR)` });
+const names = [...used].join(' + ');
+const payload = await writeMarket(series, {
+  source: { en: `${names} (daily bars, Euronext Paris, EUR)`, fr: `${names} (cours quotidiens, Euronext Paris, EUR)` },
+});
 for (const [id, m] of Object.entries(payload.etfs))
   console.log(`perf ${id.padEnd(10)} 1M from ${m.perfBase.m1}  3M from ${m.perfBase.m3}  1Y from ${m.perfBase.y1}`);
 console.log('market.json written');

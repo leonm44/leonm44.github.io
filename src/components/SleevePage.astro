@@ -2,24 +2,28 @@
 import Base from '../layouts/Base.astro';
 import EtfDetail from './EtfDetail.astro';
 import market from '../data/market.json';
-import { ETFS, SLEEVES } from '../data/etfs.mjs';
+import { etfsIn, sleeveIn } from '../data/etfs.mjs';
+import { useTranslations, type Lang } from '../i18n';
 
 interface Props {
   sleeve: 'core' | 'satellite';
   description: string;
+  lang: Lang;
 }
-const { sleeve, description } = Astro.props;
-const etfs = ETFS.filter((e) => e.sleeve === sleeve);
+const { sleeve, description, lang } = Astro.props;
+const t = useTranslations(lang);
+const s = sleeveIn(sleeve, lang);
+const etfs = etfsIn(lang).filter((e) => e.sleeve === sleeve);
 const m = market.etfs as Record<string, any>;
 ---
 
-<Base title={`${SLEEVES[sleeve].title} ETFs`} description={description}>
+<Base lang={lang} title={s.pageTitle} description={description}>
   <section class="intro">
     <div class="wrap">
-      <div class="eyebrow">{SLEEVES[sleeve].title} sleeve</div>
-      <h1>{SLEEVES[sleeve].tagline}</h1>
+      <div class="eyebrow">{s.label}</div>
+      <h1>{s.tagline}</h1>
       <slot name="intro" />
-      <nav class="jump" aria-label="On this page">
+      <nav class="jump" aria-label={t('sleeve.jump')}>
         {etfs.map((e) => <a class="pill" href={`#${e.id}`}>{e.short}</a>)}
       </nav>
     </div>
@@ -28,7 +32,7 @@ const m = market.etfs as Record<string, any>;
     etfs.map((e) => (
       <section class="section">
         <div class="wrap">
-          <EtfDetail etf={e} m={m[e.id]} />
+          <EtfDetail etf={e} m={m[e.id]} lang={lang} />
         </div>
       </section>
     ))

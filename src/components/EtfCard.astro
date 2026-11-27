@@ -1,35 +1,41 @@
 ---
 import Sparkline from './Sparkline.astro';
-import { pct, eur, tone, url } from '../lib/format';
+import { formatters, tone } from '../lib/format';
+import { sleeveIn } from '../data/etfs.mjs';
+import { localizedUrl, useTranslations, type Lang } from '../i18n';
 
 interface Props {
-  etf: { id: string; sleeve: string; ticker: string; short: string; kind: string };
+  /** Localized ETF record (etfsIn(lang)). */
+  etf: { id: string; sleeve: 'core' | 'satellite'; ticker: string; short: string; kind: string };
   m: any;
+  lang: Lang;
 }
-const { etf, m } = Astro.props;
+const { etf, m, lang } = Astro.props;
+const t = useTranslations(lang);
+const { pct, eur } = formatters(lang);
 const trendTone = m.trend === 'Uptrend' ? 'up' : m.trend === 'Downtrend' ? 'down' : '';
 ---
 
-<a class="card panel" data-etf={etf.id} href={url(`/${etf.sleeve}#${etf.id}`)}>
+<a class="card panel" data-etf={etf.id} href={localizedUrl(lang, `/${etf.sleeve}#${etf.id}`)}>
   <div class="head">
     <div>
       <div class="name">{etf.short}</div>
-      <div class="sub mono">{etf.ticker} · {etf.kind} · {etf.sleeve}</div>
+      <div class="sub mono">{etf.ticker} · {etf.kind} · {sleeveIn(etf.sleeve, lang).tag}</div>
     </div>
     <div class="price">
       <div class="mono">{eur(m.last)}</div>
-      <div class={`mono small ${tone(m.perf.d1)}`}>{pct(m.perf.d1, 2)} 1D</div>
+      <div class={`mono small ${tone(m.perf.d1)}`}>{pct(m.perf.d1, 2)} {t('perf.d1')}</div>
     </div>
   </div>
-  <Sparkline values={m.spark} />
+  <Sparkline values={m.spark} label={t('spark.label')} />
   <dl class="perf">
-    <div><dt>1M</dt><dd class={tone(m.perf.m1)}>{pct(m.perf.m1)}</dd></div>
-    <div><dt>YTD</dt><dd class={tone(m.perf.ytd)}>{pct(m.perf.ytd)}</dd></div>
-    <div><dt>1Y</dt><dd class={tone(m.perf.y1)}>{pct(m.perf.y1)}</dd></div>
+    <div><dt>{t('perf.m1')}</dt><dd class={tone(m.perf.m1)}>{pct(m.perf.m1)}</dd></div>
+    <div><dt>{t('perf.ytd')}</dt><dd class={tone(m.perf.ytd)}>{pct(m.perf.ytd)}</dd></div>
+    <div><dt>{t('perf.y1')}</dt><dd class={tone(m.perf.y1)}>{pct(m.perf.y1)}</dd></div>
   </dl>
   <div class="tags">
-    <span class={`pill ${trendTone}`}>{m.trend}</span>
-    <span class="pill">RSI {m.rsi?.toFixed(0)} · {m.rsiZone}</span>
+    <span class={`pill ${trendTone}`}>{t('trend')[m.trend]}</span>
+    <span class="pill">RSI {m.rsi?.toFixed(0)} · {t('rsiZone')[m.rsiZone]}</span>
   </div>
 </a>
 

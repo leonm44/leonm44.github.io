@@ -1,0 +1,10 @@
+---
+// Renders its content with French typography (no-break spaces before : ; ! ?
+// and %, inside « guillemets »), so long French prose can be written in
+// markup with ordinary spaces. Only text is changed, never tags or attributes.
+import { frenchTypography } from '../i18n/typography.mjs';
+
+const html = await Astro.slots.render('default');
+---
+
+<Fragment set:html={frenchTypography(html)} />

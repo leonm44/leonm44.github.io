@@ -1,0 +1,22 @@
+---
+// Core sleeve (/core and /fr/core).
+import SleevePage from '../components/SleevePage.astro';
+import { useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<SleevePage sleeve="core" lang={lang} description={t('core.description')}>
+  <Fragment slot="intro">
+    <p class="lead">{t('core.lead')}</p>
+    <div class="note" set:html={t('core.note.html')} />
+  </Fragment>
+</SleevePage>
+
+<style>
+  .note { max-width: 78ch; margin-top: 8px; }
+</style>

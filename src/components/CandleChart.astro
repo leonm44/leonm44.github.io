@@ -1,6 +1,9 @@
 ---
 // Server-rendered SVG candlestick chart: no charting library, every pixel is
 // computed here from the pipeline output. Optional RSI and MACD panels.
+import { formatters } from '../lib/format';
+import { useTranslations, type Lang } from '../i18n';
+
 interface Bar {
   d: string; o: number; h: number; l: number; c: number;
   s20: number | null; s50: number | null; s200: number | null;
@@ -9,9 +12,14 @@ interface Bar {
 interface Props {
   bars: Bar[];
   indicators?: boolean;
+  /** Name of the instrument, already translated. */
   label: string;
+  lang: Lang;
 }
-const { bars, indicators = true, label } = Astro.props;
+const { bars, indicators = true, label, lang } = Astro.props;
+const t = useTranslations(lang);
+const f = formatters(lang);
+const RO = t('chart.readout');
 
 const W = 1000;
 const PL = 6;
@@ -43,7 +51,7 @@ function niceTicks(min: number, max: number, count = 5) {
   const mag = 10 ** Math.floor(Math.log10(raw));
   const stepT = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw)!;
   const ticks = [];
-  for (let t = Math.ceil(min / stepT) * stepT; t <= max; t += stepT) ticks.push(+t.toFixed(6));
+  for (let v = Math.ceil(min / stepT) * stepT; v <= max; v += stepT) ticks.push(+v.toFixed(6));
   return ticks;
 }
 const priceTicks = niceTicks(pMin, pMax);
@@ -62,8 +70,7 @@ const linePath = (key: 's20' | 's50' | 's200', yf: (v: number) => number) =>
 const months: { i: number; label: string }[] = [];
 bars.forEach((b, i) => {
   if (i === 0 || b.d.slice(5, 7) !== bars[i - 1].d.slice(5, 7)) {
-    const dt = new Date(`${b.d}T12:00:00Z`);
-    months.push({ i, label: dt.toLocaleDateString('en-GB', { month: 'short', ...(b.d.slice(5, 7) === '01' || i === 0 ? { year: '2-digit' } : {}) }) });
+    months.push({ i, label: f.monthLabel(b.d, b.d.slice(5, 7) === '01' || i === 0) });
   }
 });
 
@@ -86,26 +93,29 @@ const series = (key: 'macd' | 'sig') =>
     .map((p, k) => (k ? 'L' : 'M') + p)
     .join('');
 
-const readoutData = JSON.stringify(bars.map((b) => [b.d, b.o, b.h, b.l, b.c, b.rsi, b.hist]));
+const readoutData = JSON.stringify(bars.map((b) => [f.shortDate(b.d), b.o, b.h, b.l, b.c, b.rsi, b.hist]));
+// Labels and locale for the hover readout (client script below).
+const readoutI18n = JSON.stringify({ ...RO, locale: f.locale, pctSpace: lang === 'fr' ? '\u202f' : '' });
 const last = bars.at(-1)!;
+const price = (v: number) => v.toLocaleString(f.locale, { maximumFractionDigits: 4, useGrouping: false });
 ---
 
-<figure class="chart" data-bars={readoutData} data-pl={PL} data-step={step} data-w={W}>
+<figure class="chart" data-bars={readoutData} data-i18n={readoutI18n} data-pl={PL} data-step={step} data-w={W}>
   <div class="legend">
     <span class="readout" aria-live="polite">
-      <b>{last.d}</b> O {last.o} H {last.h} L {last.l} C {last.c}
+      <b>{f.shortDate(last.d)}</b> {RO.o} {price(last.o)} {RO.h} {price(last.h)} {RO.l} {price(last.l)} {RO.c} {price(last.c)}
     </span>
     <span class="keys">
-      <i style="--c: var(--sma20)">SMA 20</i><i style="--c: var(--sma50)">SMA 50</i><i style="--c: var(--sma200)">SMA 200</i>
+      <i style="--c: var(--sma20)">{t('chart.sma')(20)}</i><i style="--c: var(--sma50)">{t('chart.sma')(50)}</i><i style="--c: var(--sma200)">{t('chart.sma')(200)}</i>
     </span>
   </div>
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Daily candlestick chart of ${label}, last ${n} sessions`}>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('chart.label')(label, n)}>
     <!-- price grid -->
     {
-      priceTicks.map((t) => (
+      priceTicks.map((v) => (
         <g>
-          <line x1={PL} x2={W - PR} y1={py(t)} y2={py(t)} class="grid" />
-          <text x={W - PR + 6} y={py(t) + 4} class="tick">{t.toFixed(decimals)}</text>
+          <line x1={PL} x2={W - PR} y1={py(v)} y2={py(v)} class="grid" />
+          <text x={W - PR + 6} y={py(v) + 4} class="tick">{f.num(v, decimals)}</text>
         </g>
       ))
     }
@@ -132,22 +142,22 @@ const last = bars.at(-1)!;
     <path d={linePath('s20', py)} class="ma" style="stroke: var(--sma20)" />
     <line x1={PL} x2={W - PR} y1={py(last.c)} y2={py(last.c)} class="last-line" />
     <rect x={W - PR + 2} y={py(last.c) - 9} width={PR - 4} height="18" rx="4" class="last-tag" />
-    <text x={W - PR + 6} y={py(last.c) + 4} class="tick last">{last.c.toFixed(decimals)}</text>
+    <text x={W - PR + 6} y={py(last.c) + 4} class="tick last">{f.num(last.c, decimals)}</text>
 
     {
       indicators && (
         <g>
-          <text x={PL + 4} y={R.top - 6} class="panel-label">RSI (14)</text>
+          <text x={PL + 4} y={R.top - 6} class="panel-label">{t('chart.rsi')}</text>
           <rect x={PL} y={ry(70)} width={plotW} height={ry(30) - ry(70)} class="rsi-band" />
-          {[30, 50, 70].map((t) => (
+          {[30, 50, 70].map((v) => (
             <g>
-              <line x1={PL} x2={W - PR} y1={ry(t)} y2={ry(t)} class={t === 50 ? 'grid' : 'grid dash'} />
-              <text x={W - PR + 6} y={ry(t) + 4} class="tick">{t}</text>
+              <line x1={PL} x2={W - PR} y1={ry(v)} y2={ry(v)} class={v === 50 ? 'grid' : 'grid dash'} />
+              <text x={W - PR + 6} y={ry(v) + 4} class="tick">{v}</text>
             </g>
           ))}
           <path d={rsiPath} class="rsi" />
 
-          <text x={PL + 4} y={M.top - 6} class="panel-label">MACD (12, 26, 9)</text>
+          <text x={PL + 4} y={M.top - 6} class="panel-label">{t('chart.macd')}</text>
           <line x1={PL} x2={W - PR} y1={my(0)} y2={my(0)} class="grid" />
           {bars.map((b, i) =>
             b.hist === null ? null : (
@@ -171,10 +181,7 @@ const last = bars.at(-1)!;
   </svg>
   {
     indicators && (
-      <figcaption class="faint">
-        Top: daily candles with 20, 50 and 200-session simple moving averages. Middle: RSI, shaded zone between 30 and
-        70. Bottom: MACD line (blue), signal line (orange), histogram = their difference.
-      </figcaption>
+      <figcaption class="faint">{t('chart.caption')}</figcaption>
     )
   }
 </figure>
@@ -182,17 +189,22 @@ const last = bars.at(-1)!;
 <script>
   for (const fig of document.querySelectorAll<HTMLElement>('figure.chart')) {
     const bars = JSON.parse(fig.dataset.bars!);
+    const L = JSON.parse(fig.dataset.i18n!);
     const pl = +fig.dataset.pl!;
     const step = +fig.dataset.step!;
     const w = +fig.dataset.w!;
     const svg = fig.querySelector('svg')!;
     const cursor = svg.querySelector<SVGLineElement>('.cursor')!;
     const out = fig.querySelector('.readout')!;
-    const fmt = (v: number | null) => (v === null ? '—' : String(v));
+    const nf = new Intl.NumberFormat(L.locale, { maximumFractionDigits: 4, useGrouping: false });
+    const pf = new Intl.NumberFormat(L.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmt = (v: number | null) => (v === null ? '—' : nf.format(v));
     const show = (i: number) => {
       const [d, o, h, l, c, r, hist] = bars[i];
-      const chg = i > 0 ? (c / bars[i - 1][4] - 1) * 100 : 0;
-      out.innerHTML = `<b>${d}</b> O ${o} H ${h} L ${l} C ${c} <span class="${chg >= 0 ? 'up' : 'down'}">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</span> · RSI ${fmt(r)} · MACD hist ${fmt(hist)}`;
+      const raw = i > 0 ? (c / bars[i - 1][4] - 1) * 100 : 0;
+      const chg = Number(raw.toFixed(2)) || 0; // a change that rounds to zero has no sign
+      const change = `${chg > 0 ? '+' : ''}${pf.format(chg)}${L.pctSpace}%`;
+      out.innerHTML = `<b>${d}</b> ${L.o} ${fmt(o)} ${L.h} ${fmt(h)} ${L.l} ${fmt(l)} ${L.c} ${fmt(c)} <span class="${chg > 0 ? 'up' : chg < 0 ? 'down' : 'flat'}">${change}</span> · ${L.rsi} ${fmt(r)} · ${L.hist} ${fmt(hist)}`;
     };
     svg.addEventListener('pointermove', (e) => {
       const rect = svg.getBoundingClientRect();

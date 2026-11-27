@@ -1,0 +1,86 @@
+---
+// Legal notice (LCEN, France) + financial disclaimer, in English and French.
+// Linked from the footer only: it is not part of the five content pages.
+// Both versions are on both pages; the page's own language comes first:
+// /legal = English, then French (#fr) · /fr/legal = French, then English (#en).
+import Base from '../layouts/Base.astro';
+import LegalEn from '../components/legal/LegalEn.astro';
+import LegalFr from '../components/legal/LegalFr.astro';
+import { useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const UPDATED = '16 October 2026';
+const MAJ = '16 octobre 2026';
+const REPO = 'https://github.com/leonm44/leonm44.github.io';
+// Optional contact e-mail. Leave empty to use GitHub issues only.
+const CONTACT_EMAIL = '';
+
+const shared = { repo: REPO, contactEmail: CONTACT_EMAIL };
+const en = { lang: 'en', Content: LegalEn, updated: UPDATED };
+const fr = { lang: 'fr', Content: LegalFr, updated: MAJ };
+const versions = lang === 'fr' ? [fr, en] : [en, fr];
+---
+
+<Base lang={lang} title={t('legal.title')} description={t('legal.description')}>
+  <section class="intro">
+    <div class="wrap">
+      {
+        lang === 'fr' ? (
+          <>
+            <div class="eyebrow">Informations légales</div>
+            <h1>Mentions légales et avertissement</h1>
+            <p class="lead">
+              Leon Market Compass est un site personnel, pédagogique et non commercial. Merci de lire cette
+              page avant de vous fier à ce que vous voyez ici.{' '}
+              <a href="#en" hreflang="en" lang="en">English version below.</a>
+            </p>
+            <p class="faint small">Dernière mise à jour&nbsp;: {MAJ}</p>
+          </>
+        ) : (
+          <>
+            <div class="eyebrow">Legal</div>
+            <h1>Legal notice &amp; disclaimer</h1>
+            <p class="lead">
+              Leon Market Compass is a personal, non-commercial and educational website. Please read this page before
+              relying on anything you see here. <a href="#fr" hreflang="fr" lang="fr">Version française plus bas.</a>
+            </p>
+            <p class="faint small">Last updated: {UPDATED}</p>
+          </>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    versions.map(({ lang: l, Content, updated }, i) => (
+      <section class="section" id={i > 0 ? l : undefined} lang={l === lang ? undefined : l}>
+        <div class="wrap doc">
+          <Content primary={i === 0} updated={updated} {...shared} />
+        </div>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  .intro { padding: 64px 0 32px; }
+  .small { font-size: 0.85rem; }
+  /* The text comes from child components, hence :global() inside .doc. */
+  .doc { max-width: 78ch; }
+  .doc :global(h2) { margin-top: 36px; font-size: 1.4rem; }
+  .doc :global(h2.big) { margin-top: 0; font-size: clamp(1.6rem, 3vw, 2.1rem); }
+  .doc :global(h3) { margin-top: 28px; }
+  .doc :global(.small) { font-size: 0.85rem; }
+  .doc :global(ul) { padding-left: 20px; }
+  .doc :global(li) { margin-bottom: 6px; }
+  .doc :global(.callout) { border: 1px solid rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.06); border-radius: var(--radius); padding: 20px 22px; }
+  .doc :global(.callout .callout-title) { margin-top: 0; color: #fcd34d; }
+  .doc :global(.callout p:last-child) { margin-bottom: 0; }
+  .doc :global(.address) { font-family: var(--mono); font-size: 0.92rem; line-height: 1.7; }
+  .doc :global([id]), section[id] { scroll-margin-top: 80px; }
+</style>

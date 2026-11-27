@@ -1,0 +1,105 @@
+---
+// Mentions légales (LCEN) et avertissement financier, en français. Affichées
+// en premier sur /fr/legal et après la version anglaise sur /legal.
+// Les props viennent de views/Legal.astro.
+import FrenchTypography from '../FrenchTypography.astro';
+import { ETFS } from '../../data/etfs.mjs';
+
+interface Props {
+  /** true quand c'est la version principale de la page (sections en h2), false pour la traduction placée dessous. */
+  primary: boolean;
+  updated: string;
+  repo: string;
+  contactEmail: string;
+}
+const { primary, updated, repo: REPO, contactEmail: CONTACT_EMAIL } = Astro.props;
+const H = primary ? 'h2' : 'h3';
+const PRIVACY = 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
+---
+
+<FrenchTypography>
+  {
+    !primary && (
+      <>
+        <div class="eyebrow">Version française</div>
+        <h2 class="big">Mentions légales</h2>
+        <p class="faint small">Dernière mise à jour : {updated}</p>
+      </>
+    )
+  }
+
+  <H>Éditeur</H>
+  <p>
+    Le site Leon Market Compass est édité par une personne physique, à titre non professionnel et sans but
+    commercial. Conformément à la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique
+    (LCEN), l'éditeur a choisi de préserver son anonymat ; ses éléments d'identification ont été
+    communiqués à l'hébergeur.
+  </p>
+  <p>
+    Contact : {CONTACT_EMAIL && <><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> ou </>}via les <a href={`${REPO}/issues`} rel="noopener">issues du dépôt GitHub</a> du site.
+  </p>
+
+  <H id="hebergeur">Hébergeur</H>
+  <p class="address">
+    GitHub, Inc.<br />
+    88 Colin P. Kelly Jr. Street<br />
+    San Francisco, CA 94107, États-Unis<br />
+    Téléphone : +1 877 448 4820<br />
+    <a href="https://github.com" rel="noopener">github.com</a>
+  </p>
+
+  <div class={primary ? 'callout' : undefined}>
+    <H class="callout-title">Avertissement : ceci n'est pas un conseil en investissement</H>
+    <p>
+      Les informations publiées sur ce site ont un objectif exclusivement <strong>pédagogique et informatif</strong>.
+      Elles ne constituent ni un conseil en investissement, ni une recommandation personnalisée, ni un conseil
+      juridique ou fiscal, ni une offre ou une sollicitation d'achat ou de vente d'instruments financiers. Les
+      indications telles que « tendance haussière », « surachat » ou « dynamique en amélioration » résultent de règles
+      de calcul fixes appliquées à des cours passés ; elles ne préjugent pas de l'évolution future des marchés et ne
+      tiennent compte ni de la situation, ni des objectifs, ni de la tolérance au risque de quiconque.
+    </p>
+    <p>
+      L'auteur n'est pas conseiller en investissements financiers (CIF), n'est pas enregistré auprès de l'AMF ni de
+      l'ORIAS, et n'a aucun lien avec les émetteurs, fournisseurs d'indices ou marchés cités. Avant toute décision,
+      consultez les documents officiels de l'émetteur (DIC, prospectus) et, si besoin, un professionnel agréé.
+    </p>
+  </div>
+
+  <H>Risques</H>
+  <ul>
+    <li>Tout investissement en ETF ou en ETC comporte un <strong>risque de perte en capital</strong> ; les performances passées ne préjugent pas des performances futures.</li>
+    <li>Les produits exposés à des marchés hors zone euro comportent un <strong>risque de change</strong>, même lorsqu'ils sont cotés en euros.</li>
+    <li>Les ETF synthétiques (à base de swap) comportent un <strong>risque de contrepartie</strong> ; un ETC est un titre de créance qui comporte un <strong>risque émetteur</strong>.</li>
+    <li>Les marchés émergents et l'or peuvent être <strong>très volatils</strong>.</li>
+  </ul>
+
+  <H>Données et responsabilité</H>
+  <p>
+    Les cours sont des données de clôture issues du service public d'historique de cours d'Euronext (Yahoo Finance
+    en secours), récupérées automatiquement chaque jour de bourse. Elles peuvent être inexactes, incomplètes ou
+    retardées, et tous les chiffres qui en découlent (performances, indicateurs, corrélations, commentaires) héritent
+    de ces erreurs. Le site est fourni « en l'état », sans garantie d'exactitude ni de disponibilité. Dans les limites
+    permises par la loi, l'éditeur ne saurait être tenu responsable des décisions prises ou des pertes subies sur la
+    base de son contenu. Données de marché © Euronext et les fournisseurs de données concernés, affichées à des fins
+    pédagogiques et non commerciales.
+  </p>
+
+  <H>Propriété intellectuelle et marques</H>
+  <p>
+    Les textes, graphiques et le code du site sont la propriété de l'auteur, sauf mention contraire ; le code source
+    est consultable publiquement sur <a href={REPO} rel="noopener">GitHub</a>. MSCI, S&amp;P 500, STOXX, Amundi,
+    Euronext et LBMA sont des marques de leurs propriétaires respectifs, citées uniquement pour identifier les
+    produits présentés ; le site n'est ni sponsorisé ni approuvé par ces sociétés.
+  </p>
+  <p class="muted">Produits cités : {ETFS.map((e) => `${e.name} (${e.isin})`).join(' ; ')}.</p>
+
+  <H>Données personnelles et cookies</H>
+  <p>
+    Le site ne dépose <strong>aucun cookie</strong>, n'utilise aucun outil de mesure d'audience ou de suivi et ne
+    charge aucune ressource tierce (polices et scripts sont hébergés sur le site). Il ne collecte aucune donnée
+    personnelle. L'hébergeur GitHub enregistre des données techniques de connexion (adresse IP notamment) dans ses
+    journaux serveur, conformément à sa <a href={PRIVACY} rel="noopener" hreflang="en">déclaration de confidentialité</a>.
+    Pour toute question, vous pouvez utiliser le contact ci-dessus ; vous disposez aussi du droit d'introduire une
+    réclamation auprès de la CNIL.
+  </p>
+</FrenchTypography>

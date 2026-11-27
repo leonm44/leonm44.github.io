@@ -1,0 +1,133 @@
+---
+// Candlesticks 101 (/candlesticks and /fr/candlesticks).
+import Base from '../layouts/Base.astro';
+import CandleGlyph from '../components/CandleGlyph.astro';
+import CandleChart from '../components/CandleChart.astro';
+import market from '../data/market.json';
+import { etfsIn } from '../data/etfs.mjs';
+import { PATTERNS } from '../data/patterns.mjs';
+import { localizedUrl, useTranslations, type Lang } from '../i18n';
+import { localize } from '../i18n/localize.mjs';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const A = t('candles.anatomy');
+
+const m = market.etfs as Record<string, any>;
+const example = etfsIn(lang)[0];
+const recent = m[example.id].chart.slice(-40);
+const patterns = PATTERNS.map((p) => localize(p, lang));
+---
+
+<Base lang={lang} title={t('candles.title')} description={t('candles.description')}>
+  <section class="intro">
+    <div class="wrap">
+      <div class="eyebrow">{t('candles.eyebrow')}</div>
+      <h1 set:html={t('candles.h1.html')} />
+      <p class="lead">{t('candles.lead')}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap anatomy">
+      <div class="panel figure">
+        <svg viewBox="0 0 460 300" role="img" aria-label={t('candles.anatomy.label')}>
+          <g class="u">
+            <line x1="120" x2="120" y1="30" y2="270" /><rect x="90" y="80" width="60" height="140" rx="4" />
+          </g>
+          <g class="d">
+            <line x1="330" x2="330" y1="30" y2="270" /><rect x="300" y="80" width="60" height="140" rx="4" />
+          </g>
+          <g class="lbl">
+            <text x="120" y="20" text-anchor="middle">{A.high}</text>
+            <text x="120" y="292" text-anchor="middle">{A.low}</text>
+            <text x="160" y="84">{A.close}</text>
+            <text x="160" y="224">{A.open}</text>
+            <text x="20" y="155">{A.body}</text>
+            <text x="330" y="20" text-anchor="middle">{A.high}</text>
+            <text x="330" y="292" text-anchor="middle">{A.low}</text>
+            <text x="370" y="84">{A.open}</text>
+            <text x="370" y="224">{A.close}</text>
+            <text x="138" y="55" class="small">{A.upperWick}</text>
+            <text x="348" y="250" class="small">{A.lowerWick}</text>
+          </g>
+        </svg>
+        <div class="caps">
+          <span class="up">{t('candles.bullish')}</span>
+          <span class="down">{t('candles.bearish')}</span>
+        </div>
+      </div>
+      <div>
+        <h2>{t('candles.fourPrices')}</h2>
+        <dl class="defs">
+          {t('candles.defs').map(([term, def]) => <div><dt>{term}</dt><dd>{def}</dd></div>)}
+        </dl>
+        <p class="muted">{t('candles.reading')}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow">{t('candles.patterns.eyebrow')}</div>
+      <h2>{t('candles.patterns.title')}</h2>
+      <p class="muted lead">{t('candles.patterns.lead')}</p>
+      <div class="grid grid-3">
+        {
+          patterns.map((p) => (
+            <div class="panel pat" id={p.id}>
+              <CandleGlyph candles={p.candles} label={t('candles.glyph')(p.name)} />
+              <h3>{p.name}</h3>
+              <p><strong>{t('candles.what')}</strong> {p.what}</p>
+              <p class="muted"><strong>{t('candles.means')}</strong> {p.means}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow">{t('candles.real.eyebrow')}</div>
+      <h2>{t('candles.real.title')(example.short)}</h2>
+      <p class="muted lead">{t('candles.real.lead')}</p>
+      <div class="panel"><CandleChart bars={recent} indicators={false} label={example.short} lang={lang} /></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid grid-2">
+      <div class="panel">
+        <h3>{t('candles.context.title')}</h3>
+        <p class="muted">{t('candles.context.body')}</p>
+      </div>
+      <div class="panel">
+        <h3>{t('candles.further.title')}</h3>
+        <p class="muted" set:html={t('candles.further.html')(localizedUrl(lang, '/methodology'), localizedUrl(lang, '/core'))} />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { padding: 64px 0 40px; }
+  .intro h1 { font-size: clamp(2rem, 4.4vw, 3rem); max-width: 22ch; }
+  .anatomy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+  .figure svg { width: 100%; height: auto; }
+  .u line, .u rect { stroke: var(--up); fill: var(--up); stroke-width: 3; }
+  .d line, .d rect { stroke: var(--down); fill: var(--down); stroke-width: 3; }
+  .lbl text { fill: var(--text); font: 600 14px var(--sans); }
+  .lbl text.small { fill: var(--muted); font-weight: 400; font-size: 12px; }
+  .caps { display: flex; justify-content: space-around; font-size: 0.88rem; margin-top: 8px; gap: 12px; flex-wrap: wrap; }
+  .defs { margin: 0 0 16px; display: grid; gap: 10px; }
+  .defs dt { font-weight: 700; }
+  .defs dd { margin: 0; color: var(--muted); }
+  .pat { scroll-margin-top: 90px; }
+  .pat p { font-size: 0.93rem; }
+  .pat:target { border-color: var(--accent); }
+  @media (max-width: 820px) { .anatomy { grid-template-columns: 1fr; } }
+</style>

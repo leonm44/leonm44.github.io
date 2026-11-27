@@ -67,5 +67,8 @@ ETFS.forEach((etf, k) => {
   });
 });
 
-await writeMarket(series, { source: 'Simulated sample data (offline preview)', sample: true });
+await writeMarket(series, {
+  source: { en: 'Simulated sample data (offline preview)', fr: 'cours simulés (aperçu hors ligne)' },
+  sample: true,
+});
 console.log('Sample market.json written (simulated data).');

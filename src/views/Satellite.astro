@@ -1,0 +1,76 @@
+---
+// Satellite sleeve (/satellite and /fr/satellite), with the correlation matrix.
+import SleevePage from '../components/SleevePage.astro';
+import market from '../data/market.json';
+import { etfIn } from '../data/etfs.mjs';
+import { formatters } from '../lib/format';
+import { localizedUrl, useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const { num } = formatters(lang);
+
+const { ids, matrix, sessions } = market.correlation;
+const cell = (v: number) => {
+  // diverging scale: blue for negative, violet for positive
+  const a = Math.min(1, Math.abs(v));
+  return v >= 0 ? `rgba(167, 139, 250, ${0.08 + a * 0.62})` : `rgba(96, 165, 250, ${0.08 + a * 0.62})`;
+};
+const goldIdx = ids.indexOf('gold');
+const worldIdx = ids.indexOf('msci-world');
+const goldWorld = goldIdx >= 0 && worldIdx >= 0 ? matrix[goldIdx][worldIdx] : null;
+---
+
+<SleevePage sleeve="satellite" lang={lang} description={t('satellite.description')}>
+  <Fragment slot="intro">
+    <p class="lead">{t('satellite.lead')}</p>
+  </Fragment>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow">{t('satellite.corr.eyebrow')}</div>
+      <h2>{t('satellite.corr.title')}</h2>
+      <p class="muted lead">
+        {t('satellite.corr.lead')(sessions)}{' '}
+        {goldWorld !== null && <Fragment set:html={t('satellite.corr.gold.html')(num(goldWorld))} />}
+      </p>
+      <div class="panel table-scroll">
+        <table class="corr">
+          <thead>
+            <tr>
+              <th></th>
+              {ids.map((id) => <th scope="col">{etfIn(id, lang).ticker}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              ids.map((row, i) => (
+                <tr>
+                  <th scope="row">{etfIn(row, lang).short}</th>
+                  {matrix[i].map((v, j) => (
+                    <td style={`background:${cell(v)}`} class={i === j ? 'diag' : ''}>
+                      {num(v)}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="faint small" set:html={t('satellite.corr.note.html')(localizedUrl(lang, '/methodology'))} />
+    </div>
+  </section>
+</SleevePage>
+
+<style>
+  .corr { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 620px; }
+  .corr th { font: 600 0.78rem var(--mono); color: var(--muted); text-align: center; padding: 4px; }
+  .corr tbody th { text-align: left; color: var(--text); font-family: var(--sans); font-size: 0.88rem; white-space: nowrap; }
+  .corr td { text-align: center; font: 600 0.85rem var(--mono); padding: 12px 6px; border-radius: 8px; }
+  .corr td.diag { color: var(--faint); }
+  .small { font-size: 0.82rem; margin-top: 10px; }
+</style>
