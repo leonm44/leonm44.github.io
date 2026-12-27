@@ -20,6 +20,7 @@ const en = {
     `Data: ${source}${lastSession ? ` · last session ${lastSession}` : ''}. Index and product names are trademarks of their owners; this site is not affiliated with or endorsed by them.`,
   'footer.legal': 'Legal notice & disclaimer',
   'footer.about': (firstName: string) => (firstName ? `About ${firstName}` : 'About'),
+  'footer.bug': 'Report a bug',
   'footer.noTracking': 'No cookies, no tracking',
 
   // Shared market vocabulary

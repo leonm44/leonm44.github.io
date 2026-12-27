@@ -1,0 +1,42 @@
+name: Report a bug / Signaler un bug
+description: Something looks wrong on Leon Market Compass / Quelque chose ne va pas sur le site
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem. English or French, both are fine.
+        Merci de signaler ce problème. Vous pouvez écrire en français ou en anglais.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: Address of the page / Adresse de la page
+      placeholder: https://leonm44.github.io/...
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Que s'est-il passé ?
+      description: A figure that looks wrong, a broken chart, a typo... / Un chiffre qui semble faux, un graphique cassé, une faute...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect? / Qu'attendiez-vous ?
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device / Appareil
+      options:
+        - Computer / Ordinateur
+        - Phone / Téléphone
+        - Tablet / Tablette
+  - type: input
+    id: browser
+    attributes:
+      label: Browser / Navigateur
+      placeholder: Chrome, Firefox, Safari, Edge...

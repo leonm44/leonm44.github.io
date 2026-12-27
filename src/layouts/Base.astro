@@ -29,6 +29,10 @@ const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
 // Language-neutral path of this page ('/core'), used for the nav, the
 // language switch and the hreflang alternates.
 const { path } = routeOf(Astro.url.pathname);
+// "Report a bug": opens the GitHub issue form with the current page already filled in.
+const bugUrl =
+  'https://github.com/leonm44/leonm44.github.io/issues/new?template=bug_report.yml&page=' +
+  encodeURIComponent(new URL(Astro.url.pathname, Astro.site).href);
 // Pages are served as directories (/fr/core/): canonical URLs end with a slash, under any BASE_PATH.
 const absolute = (l: Lang) => {
   const u = new URL(localizedUrl(l, path), Astro.site);
@@ -138,6 +142,8 @@ const asOf = Object.values(market.etfs)[0]?.asOf;
               </>
             )
           }
+          <span class="faint">·</span>
+          <a href={bugUrl} rel="noopener">{t('footer.bug')}</a>
           <span class="faint">·</span>
           <span class="faint">{t('footer.noTracking')}</span>
         </p>

@@ -23,6 +23,7 @@ const fr: Dict = {
     `Données : ${source}${lastSession ? ` · dernière séance le ${lastSession}` : ''}. Les noms d'indices et de produits sont des marques de leurs propriétaires ; ce site n'est ni affilié à ces sociétés, ni approuvé par elles.`,
   'footer.legal': 'Mentions légales et avertissement',
   'footer.about': (firstName) => (firstName ? `À propos de ${firstName}` : 'À propos'),
+  'footer.bug': 'Signaler un bug',
   'footer.noTracking': 'Ni cookies, ni pistage',
 
   // Vocabulaire de marché
