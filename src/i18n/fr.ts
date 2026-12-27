@@ -71,6 +71,29 @@ const fr: Dict = {
   'home.etf.body':
     "Un ETF (Exchange-Traded Fund, aussi appelé « tracker ») détient ou reproduit tout un indice : un seul achat vous donne des centaines d'entreprises. Il s'échange en bourse toute la journée, à faible coût. L'or est ici un ETC, un cousin adossé à des lingots physiques.",
 
+  'home.brief.eyebrow': 'Le point marché',
+  'home.brief.title': (date) => `Ce qui a bougé le ${date}`,
+  'home.brief.up': (name, v) => `Meilleure performance de la séance : ${name}, ${v}.`,
+  'home.brief.down': (name, v) => `Plus forte baisse de la séance : ${name}, ${v}.`,
+  'home.brief.flat': "Séance calme : aucun des six n'a bougé de plus de 0,5 %.",
+  'home.brief.week': (best, bv, worst, wv) =>
+    `Sur les cinq dernières séances, ${best} mène (${bv}) et ${worst} est à la traîne (${wv}).`,
+  'home.brief.high': (name) => `${name} est à moins de 1 % de son plus haut sur un an.`,
+  'home.brief.low': (name) => `${name} est à moins de 1 % de son plus bas sur un an.`,
+  'home.brief.golden': (name, n) =>
+    `${name} : croisement en or ${n === 0 ? "aujourd'hui" : `il y a ${n} séance${n > 1 ? 's' : ''}`}, sa moyenne à 50 jours est passée au-dessus de celle à 200 jours.`,
+  'home.brief.death': (name, n) =>
+    `${name} : croisement de la mort ${n === 0 ? "aujourd'hui" : `il y a ${n} séance${n > 1 ? 's' : ''}`}, sa moyenne à 50 jours est passée sous celle à 200 jours.`,
+  'home.brief.overbought': (name, r) => `${name} : RSI à ${r}, en zone de surachat (hausse rapide).`,
+  'home.brief.oversold': (name, r) => `${name} : RSI à ${r}, en zone de survente (baisse marquée).`,
+  'home.brief.note': "Écrit automatiquement à partir des données du site, selon des règles fixes. Ce n'est pas un conseil en investissement.",
+  'home.news.eyebrow': 'Annonces officielles',
+  'home.news.title': 'Ce que publient les banques centrales et le régulateur',
+  'home.news.inEnglish': '(en anglais)',
+  'home.news.empty': "Indisponible aujourd'hui.",
+  'home.news.note':
+    "Titres et liens issus des flux RSS officiels de la BCE, de la Réserve fédérale américaine et de l'AMF, mis à jour chaque soir. Les textes complets sont sur leurs sites.",
+
   // Carte du monde (accueil)
   'map.label': 'Carte du monde des pays couverts par chaque ETF de la poche cœur',
   'map.eyebrow': "Où va l'argent ?",

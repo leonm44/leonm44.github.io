@@ -68,6 +68,29 @@ const en = {
   'home.etf.body':
     'An Exchange-Traded Fund holds (or replicates) a whole index, so one purchase gives you hundreds of companies. It trades on a stock exchange all day, at low cost. Gold here is an ETC, a cousin backed by physical bars.',
 
+  'home.brief.eyebrow': 'Market brief',
+  'home.brief.title': (date: string) => `What moved on ${date}`,
+  'home.brief.up': (name: string, v: string) => `Best performer of the session: ${name}, ${v}.`,
+  'home.brief.down': (name: string, v: string) => `Weakest of the session: ${name}, ${v}.`,
+  'home.brief.flat': 'A quiet session: none of the six moved by more than 0.5%.',
+  'home.brief.week': (best: string, bv: string, worst: string, wv: string) =>
+    `Over the last five sessions, ${best} leads (${bv}) and ${worst} lags (${wv}).`,
+  'home.brief.high': (name: string) => `${name} is within 1% of its 52-week high.`,
+  'home.brief.low': (name: string) => `${name} is within 1% of its 52-week low.`,
+  'home.brief.golden': (name: string, n: number) =>
+    `${name}: golden cross ${n === 0 ? 'today' : `${n} session${n > 1 ? 's' : ''} ago`}, its 50-day average moved above the 200-day.`,
+  'home.brief.death': (name: string, n: number) =>
+    `${name}: death cross ${n === 0 ? 'today' : `${n} session${n > 1 ? 's' : ''} ago`}, its 50-day average moved below the 200-day.`,
+  'home.brief.overbought': (name: string, r: string) => `${name}: RSI at ${r}, in the overbought zone (fast rise).`,
+  'home.brief.oversold': (name: string, r: string) => `${name}: RSI at ${r}, in the oversold zone (steep fall).`,
+  'home.brief.note': 'Written automatically from the data on this site, with fixed rules. Not investment advice.',
+  'home.news.eyebrow': 'Official announcements',
+  'home.news.title': 'What central banks and the regulator published',
+  'home.news.inEnglish': '',
+  'home.news.empty': 'Not available today.',
+  'home.news.note':
+    'Headlines and links from the official RSS feeds of the ECB, the US Federal Reserve and the AMF, refreshed every evening. The full texts are on their websites.',
+
   // World map (home)
   'map.label': 'World map of the countries covered by each core ETF',
   'map.eyebrow': 'Where does the money go?',
