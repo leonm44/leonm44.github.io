@@ -212,6 +212,12 @@ const fr: Dict = {
   ],
   'method.failsafe.html': (generated) =>
     `<strong>Sûr par conception.</strong> Si une série ne peut être récupérée auprès d'aucune des deux sources ou échoue à la vérification, la tâche s'arrête et la version précédente du site reste en ligne : des données anciennes sont affichées avec leur date, des données fausses ne sont jamais publiées. Dernier fichier de données généré le ${generated}.`,
+  'method.download.title': 'Télécharger les données',
+  'method.download.body':
+    "Les cours quotidiens bruts derrière chaque chiffre du site, en fichiers CSV à ouvrir dans Excel, LibreOffice ou Google Sheets. Vérifiez vous-même n'importe quel nombre.",
+  'method.download.all': 'Tous les cours de clôture (un fichier)',
+  'method.download.note': (rows, from, to) =>
+    `Fichiers par produit : date, ouverture, plus haut, plus bas, clôture, volume ; environ ${rows} séances du ${from} au ${to}. Source : Euronext. Mis à jour chaque jour de bourse, uniquement pour vérification et usage pédagogique non commercial.`,
   'method.formulas.title': '3. Indicateurs et formules',
   'method.notation.html':
     'Notation : <code>C<sub>t</sub></code> est la clôture de la séance <code>t</code>, <code>n</code> la période.',

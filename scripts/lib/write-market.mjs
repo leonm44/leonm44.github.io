@@ -1,5 +1,32 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { analyze } from './analyze.mjs';
+import { ETFS } from '../../src/data/etfs.mjs';
+
+export const CSV_DIR = new URL('../../public/data/', import.meta.url);
+
+/**
+ * Raw daily prices as CSV, so anyone can check the figures: one file per ETF
+ * (date, open, high, low, close, volume) and one file with every close side by side.
+ */
+export async function writeCsv(seriesById) {
+  await mkdir(CSV_DIR, { recursive: true });
+  const files = [];
+  for (const etf of ETFS) {
+    const bars = seriesById[etf.id];
+    if (!bars) continue;
+    const file = `${etf.ticker.toLowerCase()}.csv`;
+    const rows = bars.map((b) => [b.d, b.o, b.h, b.l, b.c, b.v].join(','));
+    await writeFile(new URL(file, CSV_DIR), ['date,open,high,low,close,volume', ...rows].join('\n') + '\n');
+    files.push({ id: etf.id, ticker: etf.ticker, file, rows: bars.length, from: bars[0].d, to: bars.at(-1).d });
+  }
+  const ids = files.map((f) => f.id);
+  const maps = ids.map((id) => new Map(seriesById[id].map((b) => [b.d, b.c])));
+  const dates = [...new Set(ids.flatMap((id) => seriesById[id].map((b) => b.d)))].sort();
+  const lines = dates.map((d) => [d, ...maps.map((m) => m.get(d) ?? '')].join(','));
+  const header = ['date', ...files.map((f) => f.ticker)].join(',');
+  await writeFile(new URL('closes.csv', CSV_DIR), [header, ...lines].join('\n') + '\n');
+  return { closes: 'closes.csv', files };
+}
 
 /**
  * Pearson correlation of daily returns over the last `window` common dates.
@@ -44,6 +71,7 @@ export async function writeMarket(seriesById, { source, sample = false }) {
     sample,
     etfs,
     correlation: correlationMatrix(seriesById, 252),
+    downloads: await writeCsv(seriesById),
   };
   await mkdir(new URL('.', OUT), { recursive: true });
   await writeFile(OUT, JSON.stringify(payload));

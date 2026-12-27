@@ -10,6 +10,7 @@
 - Self-hosted fonts: no cookies, no tracking, no third-party requests
 - GitHub Actions workflow: test, fetch, build, deploy to GitHub Pages
 - Site live at https://leonm44.github.io
+- "Download the data": raw daily prices as CSV (per ETF and all closes), linked from the Methodology page
 - "Report a bug" link in the footer, opening a bilingual GitHub issue form with the page pre-filled
 - Keep-alive: every scheduled run re-enables the workflow, so GitHub's 60-day inactivity pause never triggers
 - About page (first name only), linked from the footer next to the legal notice
@@ -27,19 +28,18 @@
 4. [ ] **New hero title** — replace "Understand the markets one candle at a time." with a stronger headline (shortlist to propose). *~1 h*
 5. [ ] **Make the site findable** — Open Graph social preview image (built from the logo), Google Search Console
        registration with a sitemap, and a LinkedIn post presenting the project with a screenshot. *~2–3 h*
-6. [ ] **"Download the data" button** — raw daily prices as CSV so anyone can check the figures. *~2 h*
-7. [ ] **"Case study" page** — the project told like a job interview: the problem, the technical choices, how the
+6. [ ] **"Case study" page** — the project told like a job interview: the problem, the technical choices, how the
        figures were verified, what went wrong and what was learned. The page a recruiter reads first. *~half a day*
-8. [ ] **Keep a history of daily data in the repository** — removes the dependency on a single fetch. *~half a day*
-9. [ ] **News section** — market analysis written by the author, published as Markdown files (one file per note,
+7. [ ] **Keep a history of daily data in the repository** — removes the dependency on a single fetch. *~half a day*
+8. [ ] **News section** — market analysis written by the author, published as Markdown files (one file per note,
         Astro content collection), newest first, each note dated and signed; the automatic data stays separate from
         the author's opinion. Every note carries the "not investment advice" disclaimer and stays educational (no
         buy/sell calls). *~1 day*
-10. [ ] **Personal watchlist page** — the visitor picks 3 ETFs and gets a unique code (no account, no sign-up).
+9. [ ] **Personal watchlist page** — the visitor picks 3 ETFs and gets a unique code (no account, no sign-up).
         Static-site design: the code itself encodes the choice (e.g. `leonm44.github.io/my#k7f2`), so nothing is
         stored on a server and no personal data is collected. Entering the code or opening the link restores the
         page. Open question: limit the choice to the 6 tracked ETFs, or extend the data pipeline to a wider list. *~1–2 days*
-11. [ ] **Core/satellite portfolio simulator with backtest** — the visitor sets weights across the six ETFs and the
+10. [ ] **Core/satellite portfolio simulator with backtest** — the visitor sets weights across the six ETFs and the
         site computes past performance, volatility and worst drawdown of the mix, with rebalancing options. Shows real
         analyst reasoning, not just charts. *~2–3 days*
 

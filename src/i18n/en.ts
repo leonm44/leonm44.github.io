@@ -195,6 +195,12 @@ const en = {
   ],
   'method.failsafe.html': (generated: string) =>
     `<strong>Fail-safe by design.</strong> If a series cannot be fetched from either source or fails validation, the job stops and the previous version of the site stays online: stale data is shown with its date, wrong data is never published. Last data file generated on ${generated}.`,
+  'method.download.title': 'Download the data',
+  'method.download.body':
+    'The raw daily prices behind every figure on this site, as CSV files that open in Excel, LibreOffice or Google Sheets. Check any number yourself.',
+  'method.download.all': 'All closing prices (one file)',
+  'method.download.note': (rows: number, from: string, to: string) =>
+    `Per-product files: date, open, high, low, close, volume; about ${rows} sessions from ${from} to ${to}. Source: Euronext. Updated every trading day, for checking and non-commercial educational use only.`,
   'method.formulas.title': '3. Indicators and formulas',
   'method.notation.html':
     'Notation: <code>C<sub>t</sub></code> is the close of session <code>t</code>, <code>n</code> the period.',
