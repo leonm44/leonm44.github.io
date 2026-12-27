@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # to save the price history (data/history) after each scheduled run
   pages: write
   id-token: write
 
@@ -38,6 +38,17 @@ jobs:
 
       - name: Fetch market data and compute indicators
         run: npm run data:fetch
+
+      - name: Save the price history in the repository
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history
+          if git diff --cached --quiet; then echo "History unchanged"; exit 0; fi
+          git commit -m "Price history: $(date -u +%F)"
+          git pull --rebase || true
+          git push || echo "::warning::History not pushed (the repository changed meanwhile); it will be saved on the next run."
 
       - id: pages
         uses: actions/configure-pages@v5

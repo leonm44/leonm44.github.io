@@ -1,15 +1,18 @@
 // Daily data pipeline: downloads two years of daily OHLCV bars for each ETF,
-// validates them, computes indicators and writes src/data/market.json.
+// merges them into the history kept in the repository (data/history/),
+// validates the result, computes indicators and writes src/data/market.json.
 // Runs in GitHub Actions after the Euronext close (see .github/workflows).
 //
 // Primary source: Euronext's official historical price download.
 // Fallback: Yahoo Finance's unofficial chart endpoint.
-// If a series fails on both, the script exits with an error and nothing is
-// published: GitHub Pages keeps serving the previous version of the site.
+// Last resort: the stored history, so one bad evening does not stop the site.
+// If a product has neither fresh data nor a usable history, the script exits
+// with an error and nothing is published: GitHub Pages keeps the previous site.
 
 import { ETFS } from '../src/data/etfs.mjs';
 import { writeMarket } from './lib/write-market.mjs';
 import { fromEuronext, fromYahoo, clean } from './lib/sources.mjs';
+import { readHistory, writeHistory, mergeBars } from './lib/history.mjs';
 
 const SOURCES = [
   ['Euronext', fromEuronext],
@@ -22,16 +25,30 @@ const errors = [];
 
 for (const etf of ETFS) {
   const tried = [];
+  const stored = await readHistory(etf.ticker);
   for (const [name, fetcher] of SOURCES) {
     try {
-      const bars = clean(await fetcher(etf), `${etf.ticker} (${name})`);
+      const fresh = clean(await fetcher(etf), `${etf.ticker} (${name})`);
+      const bars = clean(mergeBars(stored, fresh), `${etf.ticker} (${name} + history)`);
       series[etf.id] = bars;
       used.add(name);
-      console.log(`ok   ${etf.ticker.padEnd(5)} ${name.padEnd(13)} ${bars.length} bars, last ${bars.at(-1).d} close ${bars.at(-1).c}`);
+      await writeHistory(etf.ticker, bars);
+      console.log(
+        `ok   ${etf.ticker.padEnd(5)} ${name.padEnd(13)} ${fresh.length} fresh + history = ${bars.length} bars, last ${bars.at(-1).d} close ${bars.at(-1).c}`,
+      );
       break;
     } catch (e) {
       tried.push(`${name}: ${e.message}`);
       console.warn(`warn ${etf.ticker.padEnd(5)} ${e.message}`);
+    }
+  }
+  if (!series[etf.id] && stored.length) {
+    try {
+      series[etf.id] = clean(stored, `${etf.ticker} (history)`);
+      used.add('stored history');
+      console.warn(`warn ${etf.ticker.padEnd(5)} both sources failed: using stored history, last ${stored.at(-1).d}`);
+    } catch (e) {
+      tried.push(`history: ${e.message}`);
     }
   }
   if (!series[etf.id]) errors.push(`${etf.ticker}: ${tried.join(' | ')}`);
