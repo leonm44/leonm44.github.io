@@ -20,30 +20,29 @@
 ## Next — in implementation order, quickest first
 
 1. [ ] **Complete the About page** — fill in `src/data/about.mjs`: "What I'm looking for" (e.g. the seconde
-       internship), personal skills, LinkedIn link (LinkedIn requires age 16+) and CV in PDF. No photo, surname or email. *~30 min*
+       internship), personal skills, LinkedIn link (LinkedIn requires age 16+) and CV in PDF. No photo, surname or email. *~5 min once the details are provided*
 2. [ ] **"Buy me a coffee" option** — a simple, voluntary support link in the footer and/or About section. Plain link
        only, no third-party widget or script, so the site keeps "no cookies, no tracking". Before going live: the
        account and payouts must be in an adult's name, donations are taxable income to declare, and the Legal notice
-       must be updated (the site would no longer be strictly "non-commercial"). *~1 h*
-3. [ ] **Logo** — design a proper logo (SVG) for the header and favicon; reused by the social preview image. *~1–2 h*
-4. [ ] **New hero title** — replace "Understand the markets one candle at a time." with a stronger headline (shortlist to propose). *~1 h*
-5. [ ] **Make the site findable** — Open Graph social preview image (built from the logo), Google Search Console
-       registration with a sitemap, and a LinkedIn post presenting the project with a screenshot. *~2–3 h*
-6. [ ] **"Case study" page** — the project told like a job interview: the problem, the technical choices, how the
-       figures were verified, what went wrong and what was learned. The page a recruiter reads first. *~half a day*
-7. [ ] **News section** — market analysis written by the author, published as Markdown files (one file per note,
+       must be updated (the site would no longer be strictly "non-commercial"). *~5 min once the account exists*
+3. [ ] **Logo** — design a proper logo (SVG) for the header and favicon; reused by the social preview image. *~15–30 min, mostly choosing*
+4. [ ] **Make the site findable** — Open Graph social preview image (built from the logo), Google Search Console
+       registration with a sitemap, and a LinkedIn post presenting the project with a screenshot. *~30 min*
+5. [ ] **"Case study" page** — the project told like a job interview: the problem, the technical choices, how the
+       figures were verified, what went wrong and what was learned. The page a recruiter reads first. *~30 min including review*
+6. [ ] **News section** — market analysis written by the author, published as Markdown files (one file per note,
         Astro content collection), newest first, each note dated and signed; the automatic data stays separate from
         the author's opinion. Every note carries the "not investment advice" disclaimer and stays educational (no
-        buy/sell calls). *~1 day*
-8. [ ] **Personal watchlist page** — the visitor picks 3 ETFs and gets a unique code (no account, no sign-up).
+        buy/sell calls). *~20 min to set up, then writing the notes*
+7. [ ] **Personal watchlist page** — the visitor picks 3 ETFs and gets a unique code (no account, no sign-up).
         Static-site design: the code itself encodes the choice (e.g. `leonm44.github.io/my#k7f2`), so nothing is
         stored on a server and no personal data is collected. Entering the code or opening the link restores the
-        page. Open question: limit the choice to the 6 tracked ETFs, or extend the data pipeline to a wider list. *~1–2 days*
-9. [ ] **Core/satellite portfolio simulator with backtest** — the visitor sets weights across the six ETFs and the
+        page. Open question: limit the choice to the 6 tracked ETFs, or extend the data pipeline to a wider list. *~30–45 min*
+8. [ ] **Core/satellite portfolio simulator with backtest** — the visitor sets weights across the six ETFs and the
         site computes past performance, volatility and worst drawdown of the mix, with rebalancing options. Shows real
-        analyst reasoning, not just charts. *~2–3 days*
+        analyst reasoning, not just charts. *~1 h, mostly checking the maths*
 
-Durations are rough estimates for planning, not commitments.
+Durations are realistic estimates for working with Claude (writing, review and push), not commitments.
 
 ## Ideas
 - Period selector on charts (3M / 6M / 1Y)
