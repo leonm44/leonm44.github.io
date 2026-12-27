@@ -84,12 +84,23 @@ const en = {
   'home.brief.overbought': (name: string, r: string) => `${name}: RSI at ${r}, in the overbought zone (fast rise).`,
   'home.brief.oversold': (name: string, r: string) => `${name}: RSI at ${r}, in the oversold zone (steep fall).`,
   'home.brief.note': 'Written automatically from the data on this site, with fixed rules. Not investment advice.',
-  'home.news.eyebrow': 'Official announcements',
-  'home.news.title': 'What central banks and the regulator published',
-  'home.news.inEnglish': '',
-  'home.news.empty': 'Not available today.',
-  'home.news.note':
-    'Headlines and links from the official RSS feeds of the ECB, the US Federal Reserve and the AMF, refreshed every evening. The full texts are on their websites.',
+  'home.analysis.eyebrow': 'Our analysis',
+  'home.analysis.title': 'What the numbers say',
+  'home.analysis.sleeves': (core: string, sat: string) =>
+    `Over one year, the core sleeve returned ${core} on average, the satellites ${sat}.`,
+  'home.analysis.breadth': (n: number, total: number) =>
+    n === total ? `Over one month, all ${total} are up.` : n === 0 ? `Over one month, all ${total} are down.` : `Over one month, ${n} of the ${total} are up.`,
+  'home.analysis.calm': (calm: string, cv: string, wild: string, wv: string, x: string) =>
+    `Calmest: ${calm} (volatility ${cv}). Most agitated: ${wild} (${wv}), ${x} times more.`,
+  'home.analysis.ratio': (name: string, perf: string, vol: string) =>
+    `Best return for the risk taken: ${name}, ${perf} over one year for ${vol} volatility.`,
+  'home.analysis.drawdown': (name: string, dd: string, gap: string) =>
+    `Deepest fall over one year: ${name}, ${dd} from peak to trough; it is still ${gap} below its 52-week high.`,
+  'home.analysis.divergeDown': (name: string, y1: string) =>
+    `${name} is up ${y1} over one year, but its price is now below its 50- and 200-day averages: the recent trend has turned down.`,
+  'home.analysis.divergeUp': (name: string, y1: string) =>
+    `${name} is down ${y1} over one year, but its price is back above its 50- and 200-day averages: the recent trend has turned up.`,
+  'home.analysis.note': 'Computed from the figures on this site (volatility over 3 months, other figures over 1 year). Not investment advice.',
 
   // World map (home)
   'map.label': 'World map of the countries covered by each core ETF',

@@ -39,10 +39,6 @@ jobs:
       - name: Fetch market data and compute indicators
         run: npm run data:fetch
 
-      - name: Fetch official announcements (never blocks the build)
-        run: npm run data:news
-        continue-on-error: true
-
       - name: Save the price history in the repository
         if: github.event_name != 'push'
         run: |

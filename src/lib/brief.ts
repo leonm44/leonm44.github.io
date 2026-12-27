@@ -4,7 +4,7 @@
 import { useTranslations, type Lang } from '../i18n';
 import { formatters } from './format';
 
-type Etf = { id: string; short: string };
+type Etf = { id: string; short: string; sleeve?: string };
 
 export function marketBrief(etfs: Etf[], m: Record<string, any>, lang: Lang): string[] {
   const t = useTranslations(lang);
@@ -39,6 +39,39 @@ export function marketBrief(etfs: Etf[], m: Record<string, any>, lang: Lang): st
       out.push(t(r.x.cross.type === 'golden' ? 'home.brief.golden' : 'home.brief.death')(r.name, r.x.cross.sessionsAgo));
     if (r.x.rsiZone === 'Overbought') out.push(t('home.brief.overbought')(r.name, r.x.rsi.toFixed(0)));
     if (r.x.rsiZone === 'Oversold') out.push(t('home.brief.oversold')(r.name, r.x.rsi.toFixed(0)));
+  }
+  return out;
+}
+
+/** "Our analysis": comparisons across the six ETFs, from the figures shown on the site. */
+export function dataAnalysis(etfs: Etf[], m: Record<string, any>, lang: Lang): string[] {
+  const t = useTranslations(lang);
+  const { pct, percent, num } = formatters(lang);
+  const rows = etfs.map((e) => ({ name: e.short, sleeve: e.sleeve, x: m[e.id] })).filter((r) => r.x);
+  const out: string[] = [];
+  const avg = (a: number[]) => a.reduce((s, v) => s + v, 0) / a.length;
+
+  const y1 = (s: string) => rows.filter((r) => r.sleeve === s && r.x.perf.y1 !== null).map((r) => r.x.perf.y1);
+  if (y1('core').length && y1('satellite').length) out.push(t('home.analysis.sleeves')(pct(avg(y1('core'))), pct(avg(y1('satellite')))));
+
+  const m1 = rows.filter((r) => r.x.perf.m1 !== null);
+  if (m1.length) out.push(t('home.analysis.breadth')(m1.filter((r) => r.x.perf.m1 > 0).length, m1.length));
+
+  const byVol = rows.filter((r) => r.x.vol > 0).sort((a, b) => a.x.vol - b.x.vol);
+  if (byVol.length > 1) {
+    const calm = byVol[0];
+    const wild = byVol.at(-1)!;
+    out.push(t('home.analysis.calm')(calm.name, percent(calm.x.vol), wild.name, percent(wild.x.vol), num(wild.x.vol / calm.x.vol, 1)));
+    const best = [...byVol].filter((r) => r.x.perf.y1 !== null).sort((a, b) => b.x.perf.y1 / b.x.vol - a.x.perf.y1 / a.x.vol)[0];
+    if (best && best.x.perf.y1 > 0) out.push(t('home.analysis.ratio')(best.name, pct(best.x.perf.y1), percent(best.x.vol)));
+  }
+
+  const dd = rows.filter((r) => r.x.mdd1y !== null).sort((a, b) => a.x.mdd1y - b.x.mdd1y)[0];
+  if (dd) out.push(t('home.analysis.drawdown')(dd.name, pct(dd.x.mdd1y), percent(1 - dd.x.last / dd.x.high52)));
+
+  for (const r of rows) {
+    if (r.x.perf.y1 > 0 && r.x.trend === 'Downtrend') out.push(t('home.analysis.divergeDown')(r.name, pct(r.x.perf.y1)));
+    if (r.x.perf.y1 < 0 && r.x.trend === 'Uptrend') out.push(t('home.analysis.divergeUp')(r.name, percent(-r.x.perf.y1)));
   }
   return out;
 }

@@ -10,7 +10,7 @@
 - Self-hosted fonts: no cookies, no tracking, no third-party requests
 - GitHub Actions workflow: test, fetch, build, deploy to GitHub Pages
 - Site live at https://leonm44.github.io
-- Dashboard news: rule-based daily market brief + official announcements (ECB, Fed, AMF headlines and links)
+- Dashboard: rule-based daily market brief + analysis of the site's own figures (sleeves, risk, drawdown, trend divergences)
 - Price history kept in the repository (data/history), merged and committed after each scheduled run; used as a fallback if both sources fail
 - "Download the data": raw daily prices as CSV (per ETF and all closes), linked from the Methodology page
 - "Report a bug" link in the footer, opening a bilingual GitHub issue form with the page pre-filled

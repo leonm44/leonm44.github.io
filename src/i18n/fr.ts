@@ -87,12 +87,23 @@ const fr: Dict = {
   'home.brief.overbought': (name, r) => `${name} : RSI à ${r}, en zone de surachat (hausse rapide).`,
   'home.brief.oversold': (name, r) => `${name} : RSI à ${r}, en zone de survente (baisse marquée).`,
   'home.brief.note': "Écrit automatiquement à partir des données du site, selon des règles fixes. Ce n'est pas un conseil en investissement.",
-  'home.news.eyebrow': 'Annonces officielles',
-  'home.news.title': 'Ce que publient les banques centrales et le régulateur',
-  'home.news.inEnglish': '(en anglais)',
-  'home.news.empty': "Indisponible aujourd'hui.",
-  'home.news.note':
-    "Titres et liens issus des flux RSS officiels de la BCE, de la Réserve fédérale américaine et de l'AMF, mis à jour chaque soir. Les textes complets sont sur leurs sites.",
+  'home.analysis.eyebrow': 'Notre analyse',
+  'home.analysis.title': 'Ce que disent les chiffres',
+  'home.analysis.sleeves': (core, sat) =>
+    `Sur un an, la poche cœur a rapporté ${core} en moyenne, les satellites ${sat}.`,
+  'home.analysis.breadth': (n, total) =>
+    n === total ? `Sur un mois, les ${total} sont en hausse.` : n === 0 ? `Sur un mois, les ${total} sont en baisse.` : `Sur un mois, ${n} sur ${total} sont en hausse.`,
+  'home.analysis.calm': (calm, cv, wild, wv, x) =>
+    `Le plus calme : ${calm} (volatilité ${cv}). Le plus agité : ${wild} (${wv}), soit ${x} fois plus.`,
+  'home.analysis.ratio': (name, perf, vol) =>
+    `Meilleur rendement pour le risque pris : ${name}, ${perf} sur un an pour une volatilité de ${vol}.`,
+  'home.analysis.drawdown': (name, dd, gap) =>
+    `Plus forte chute sur un an : ${name}, ${dd} d'un sommet à un creux ; il reste ${gap} sous son plus haut sur un an.`,
+  'home.analysis.divergeDown': (name, y1) =>
+    `${name} gagne ${y1} sur un an, mais son cours est repassé sous ses moyennes à 50 et 200 jours : la tendance récente s'est retournée à la baisse.`,
+  'home.analysis.divergeUp': (name, y1) =>
+    `${name} perd ${y1} sur un an, mais son cours est repassé au-dessus de ses moyennes à 50 et 200 jours : la tendance récente s'est retournée à la hausse.`,
+  'home.analysis.note': "Calculé à partir des chiffres du site (volatilité sur 3 mois, autres chiffres sur 1 an). Ce n'est pas un conseil en investissement.",
 
   // Carte du monde (accueil)
   'map.label': 'Carte du monde des pays couverts par chaque ETF de la poche cœur',

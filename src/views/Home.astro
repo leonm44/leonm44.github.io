@@ -7,7 +7,7 @@ import market from '../data/market.json';
 import { etfsIn, sleeveIn } from '../data/etfs.mjs';
 import { formatters, tone } from '../lib/format';
 import { localizedUrl, useTranslations, type Lang } from '../i18n';
-import { marketBrief } from '../lib/brief';
+import { marketBrief, dataAnalysis } from '../lib/brief';
 
 interface Props {
   lang: Lang;
@@ -24,9 +24,7 @@ const rows = etfs.map((e) => ({ e, x: m[e.id] }));
 const best = [...rows].sort((a, b) => b.x.perf.y1 - a.x.perf.y1)[0];
 const uptrends = rows.filter((r) => r.x.trend === 'Uptrend').length;
 const brief = marketBrief(etfs, m, lang);
-// news.json is written by scripts/fetch-news.mjs; the section degrades gracefully without it.
-const newsMod: any = Object.values(import.meta.glob('../data/news.json', { eager: true }))[0];
-const feeds: any[] = (newsMod?.default ?? newsMod)?.feeds ?? [];
+const analysis = dataAnalysis(etfs, m, lang);
 ---
 
 <Base lang={lang} description={t('home.description')}>
@@ -57,34 +55,10 @@ const feeds: any[] = (newsMod?.default ?? newsMod)?.feeds ?? [];
         <p class="faint small">{t('home.brief.note')}</p>
       </div>
       <div class="panel">
-        <div class="eyebrow">{t('home.news.eyebrow')}</div>
-        <h3>{t('home.news.title')}</h3>
-        {
-          feeds.length ? (
-            feeds.map((f: any) => (
-              <div class="feed">
-                <h4>
-                  {f.name[lang]}
-                  {f.english?.[lang] && <span class="faint"> {t('home.news.inEnglish')}</span>}
-                </h4>
-                {f.items?.[lang]?.length ? (
-                  <ul>
-                    {f.items[lang].map((i: any) => (
-                      <li>
-                        <a href={i.link} rel="noopener">{i.title}</a> <span class="faint nowrap">{longDate(i.date)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p class="faint">{t('home.news.empty')}</p>
-                )}
-              </div>
-            ))
-          ) : (
-            <p class="faint">{t('home.news.empty')}</p>
-          )
-        }
-        <p class="faint small">{t('home.news.note')}</p>
+        <div class="eyebrow">{t('home.analysis.eyebrow')}</div>
+        <h3>{t('home.analysis.title')}</h3>
+        <ul class="brief">{analysis.map((s) => <li>{s}</li>)}</ul>
+        <p class="faint small">{t('home.analysis.note')}</p>
       </div>
     </div>
   </section>
@@ -166,8 +140,5 @@ const feeds: any[] = (newsMod?.default ?? newsMod)?.feeds ?? [];
   .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
   .sec-head h2 { margin: 0; }
   .brief { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 8px; }
-  .feed h4 { margin: 14px 0 6px; font-size: 0.95rem; }
-  .feed ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 0.93rem; }
-  .nowrap { white-space: nowrap; font-size: 0.8rem; }
   .small { font-size: 0.82rem; margin-top: 10px; }
 </style>
