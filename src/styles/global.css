@@ -19,7 +19,40 @@
   --radius: 14px;
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --header-bg: rgba(11, 13, 20, 0.72);
+  --glass: rgba(21, 25, 38, 0.6);
+  --map-dot: #3a4160;
+  --map-hover: #6b5aa8;
+  --warn: #fcd34d;
   color-scheme: dark;
+}
+
+/* Light theme: chosen with the button in the header (or the system setting on first visit).
+   Text colours keep a contrast of at least 4.5:1 on white (WCAG AA). */
+:root[data-theme='light'] {
+  --bg: #f6f7fb;
+  --bg-2: #eef0f6;
+  --panel: #ffffff;
+  --panel-2: #e9ebf3;
+  --line: #d9dce7;
+  --text: #141726;
+  --muted: #474d63;
+  --faint: #5f6580;
+  --accent: #6d28d9;
+  --accent-2: #be185d;
+  --grad: linear-gradient(110deg, #7c3aed 0%, #db2777 55%, #ea580c 100%);
+  --up: #047857;
+  --down: #c81e1e;
+  --flat: #474d63;
+  --sma20: #b45309;
+  --sma50: #2563eb;
+  --sma200: #db2777;
+  --header-bg: rgba(246, 247, 251, 0.8);
+  --glass: rgba(255, 255, 255, 0.75);
+  --map-dot: #c3c8d8;
+  --map-hover: #a495e0;
+  --warn: #92400e;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }

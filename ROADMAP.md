@@ -16,6 +16,7 @@
 - "Report a bug" link in the footer, opening a bilingual GitHub issue form with the page pre-filled
 - Keep-alive: every scheduled run re-enables the workflow, so GitHub's 60-day inactivity pause never triggers
 - About page (first name only), linked from the footer next to the legal notice
+- Light / dark mode: button in the header, follows the system setting on first visit, choice remembered in the browser only
 - Full French version under /fr/ (EN | FR switch in the header, hreflang alternates, French automatic commentary)
 
 ## Next — in implementation order, quickest first

@@ -16,6 +16,8 @@ const fr: Dict = {
   'nav.candlesticks': 'Lire les bougies',
   'nav.methodology': 'Méthodologie',
   'lang.label': 'Langue',
+  'theme.toLight': 'Passer en mode clair',
+  'theme.toDark': 'Passer en mode sombre',
   'brand.label': "Leon Market Compass, page d'accueil",
   'footer.disclaimer.html':
     "<strong>Ceci n'est pas un conseil en investissement.</strong> Leon Market Compass est un projet personnel, pédagogique et non commercial. Il présente uniquement des cours passés et des indicateurs calculés mécaniquement. Rien sur ce site ne constitue une recommandation, une offre ou une sollicitation d'achat ou de vente d'un instrument financier. Investir comporte un risque de perte en capital ; les performances passées ne préjugent pas des performances futures.",

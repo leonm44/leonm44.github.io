@@ -67,6 +67,16 @@ const asOf = Object.values(market.etfs)[0]?.asOf;
     <meta property="og:locale" content={OG_LOCALES[lang]} />
     {LANGS.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={OG_LOCALES[l]} />)}
     <slot name="head" />
+    <!-- Theme: applied before the page is drawn, to avoid a flash. The choice stays in this browser
+         (localStorage), is never sent anywhere, and is not a cookie. -->
+    <script is:inline>
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
   </head>
   <body>
     {market.sample && <div class="sample-banner" set:html={t('banner.sample.html')} />}
@@ -93,6 +103,11 @@ const asOf = Object.values(market.etfs)[0]?.asOf;
             ))
           }
         </nav>
+        <div class="tools">
+        <button class="theme-toggle" type="button" hidden data-light={t('theme.toLight')} data-dark={t('theme.toDark')}>
+          <svg class="sun" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" /><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" /></svg>
+          <svg class="moon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
+        </button>
         <!-- Plain links to the same page in each language: no script, no cookie, no redirect. -->
         <nav class="lang-switch" aria-label={t('lang.label')}>
           {
@@ -112,8 +127,28 @@ const asOf = Object.values(market.etfs)[0]?.asOf;
             ))
           }
         </nav>
+        </div>
       </div>
     </header>
+    <script is:inline>
+      (function () {
+        var b = document.querySelector('.theme-toggle');
+        if (!b) return;
+        var root = document.documentElement;
+        function label() {
+          var light = root.dataset.theme === 'light';
+          b.setAttribute('aria-label', light ? b.dataset.dark : b.dataset.light);
+          b.title = b.getAttribute('aria-label');
+        }
+        b.hidden = false;
+        label();
+        b.addEventListener('click', function () {
+          root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+          try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+          label();
+        });
+      })();
+    </script>
 
     <main>
       <slot />
@@ -160,7 +195,7 @@ const asOf = Object.values(market.etfs)[0]?.asOf;
   }
   .top {
     position: sticky; top: 0; z-index: 10;
-    backdrop-filter: blur(12px); background: rgba(11, 13, 20, 0.72);
+    backdrop-filter: blur(12px); background: var(--header-bg);
     border-bottom: 1px solid var(--line);
   }
   /* brand | menu | language switch; the menu wraps on itself if space runs out */
@@ -179,6 +214,19 @@ const asOf = Object.values(market.etfs)[0]?.asOf;
   .lang-switch a { font: 600 0.78rem var(--mono); letter-spacing: 0.06em; padding: 4px 10px; border-radius: 999px; }
   .lang-switch a[aria-current='true'] { color: #140b1f; background: var(--grad); }
   .lang-switch .sep { color: var(--faint); font-size: 0.78rem; }
+  .tools { display: flex; align-items: center; gap: 8px; }
+  .theme-toggle {
+    display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted);
+  }
+  .theme-toggle[hidden] { display: none; }
+  .theme-toggle:hover { color: var(--text); background: var(--panel); }
+  .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .theme-toggle svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .theme-toggle .moon { fill: currentColor; stroke: none; }
+  /* shows what the click will switch to */
+  :global(:root[data-theme='light']) .theme-toggle .sun,
+  :global(:root:not([data-theme='light'])) .theme-toggle .moon { display: none; }
   nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 36px 0 48px; font-size: 0.9rem; color: var(--muted); }
@@ -188,7 +236,7 @@ const asOf = Object.values(market.etfs)[0]?.asOf;
     /* brand and language switch share the first row, the menu scrolls on the second */
     .bar { grid-template-columns: 1fr auto; grid-template-areas: 'brand lang' 'nav nav'; padding: 10px 0; row-gap: 8px; }
     .brand { grid-area: brand; }
-    .lang-switch { grid-area: lang; }
+    .tools { grid-area: lang; }
     .main-nav { grid-area: nav; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
   }
 </style>

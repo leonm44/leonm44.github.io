@@ -119,19 +119,19 @@ const info = OPTIONS.map((o) => ({ ...localize(o, lang), etf: etfIn(o.id, lang),
   .wm { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 24px; align-items: center; margin-bottom: 18px; padding: 18px 22px; }
   .map { width: 100%; height: auto; display: block; }
   circle { fill: var(--line); transition: fill 0.25s, opacity 0.25s; }
-  circle.w, circle.s, circle.x { fill: #3a4160; cursor: pointer; }
+  circle.w, circle.s, circle.x { fill: var(--map-dot); cursor: pointer; }
 
   /* hover preview */
   .wm[data-hover='msci-world'] circle.w,
   .wm[data-hover='sp500'] circle.s,
-  .wm[data-hover='stoxx-600'] circle.x { fill: #6b5aa8; }
+  .wm[data-hover='stoxx-600'] circle.x { fill: var(--map-hover); }
 
   /* selection */
   .wm[data-sel='msci-world'] circle.w,
   .wm[data-sel='sp500'] circle.s,
   .wm[data-sel='stoxx-600'] circle.x { fill: var(--accent); }
   .wm[data-sel='sp500'] circle.s { fill: var(--accent-2); }
-  .wm[data-sel='stoxx-600'] circle.x { fill: #60a5fa; }
+  .wm[data-sel='stoxx-600'] circle.x { fill: var(--sma50); }
 
   .side { min-width: 0; }
   .choices { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }

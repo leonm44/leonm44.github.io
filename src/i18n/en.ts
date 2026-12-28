@@ -13,6 +13,8 @@ const en = {
   'nav.candlesticks': 'Candlesticks 101',
   'nav.methodology': 'Methodology',
   'lang.label': 'Language',
+  'theme.toLight': 'Switch to light mode',
+  'theme.toDark': 'Switch to dark mode',
   'brand.label': 'Leon Market Compass, home',
   'footer.disclaimer.html':
     '<strong>Not investment advice.</strong> Leon Market Compass is a personal, non-commercial educational project. It shows past prices and mechanical indicators only. Nothing on this site is a recommendation, an offer or a solicitation to buy or sell any financial instrument. Investing involves a risk of capital loss; past performance does not predict future returns.',
