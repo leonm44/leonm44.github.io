@@ -17,6 +17,7 @@
 - Keep-alive: every scheduled run re-enables the workflow, so GitHub's 60-day inactivity pause never triggers
 - About page (first name only), linked from the footer next to the legal notice
 - Light / dark mode: button in the header, follows the system setting on first visit, choice remembered in the browser only
+- Social preview card: 1200x630 image per language (real MSCI World candles), Open Graph and Twitter tags
 - Google Search Console: site verified, sitemap.xml (all pages, both languages, hreflang) and robots.txt
 - Full French version under /fr/ (EN | FR switch in the header, hreflang alternates, French automatic commentary)
 
@@ -28,15 +29,13 @@
        only, no third-party widget or script, so the site keeps "no cookies, no tracking". Before going live: the
        account and payouts must be in an adult's name, donations are taxable income to declare, and the Legal notice
        must be updated (the site would no longer be strictly "non-commercial"). *~5 min once the account exists*
-3. [ ] **Make the site findable** — Open Graph social preview image (site title and a chart), so a shared link shows a
-       proper card (WhatsApp, Discord, mail...). *~15–30 min*
-4. [ ] **"Case study" page** — the project told like a job interview: the problem, the technical choices, how the
+3. [ ] **"Case study" page** — the project told like a job interview: the problem, the technical choices, how the
        figures were verified, what went wrong and what was learned. The page a recruiter reads first. *~30 min including review*
-5. [ ] **Personal watchlist page** — the visitor picks 3 ETFs and gets a unique code (no account, no sign-up).
+4. [ ] **Personal watchlist page** — the visitor picks 3 ETFs and gets a unique code (no account, no sign-up).
         Static-site design: the code itself encodes the choice (e.g. `leonm44.github.io/my#k7f2`), so nothing is
         stored on a server and no personal data is collected. Entering the code or opening the link restores the
         page. Open question: limit the choice to the 6 tracked ETFs, or extend the data pipeline to a wider list. *~30–45 min*
-6. [ ] **Core/satellite portfolio simulator with backtest** — the visitor sets weights across the six ETFs and the
+5. [ ] **Core/satellite portfolio simulator with backtest** — the visitor sets weights across the six ETFs and the
         site computes past performance, volatility and worst drawdown of the mix, with rebalancing options. Shows real
         analyst reasoning, not just charts. *~1 h, mostly checking the maths*
 

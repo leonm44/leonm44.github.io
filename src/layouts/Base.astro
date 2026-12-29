@@ -66,6 +66,14 @@ const asOf = Object.values(market.etfs)[0]?.asOf;
     <meta property="og:url" content={absolute(lang)} />
     <meta property="og:locale" content={OG_LOCALES[lang]} />
     {LANGS.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={OG_LOCALES[l]} />)}
+    <!-- Social preview card (WhatsApp, Discord, LinkedIn, mail...): one 1200x630 image per language. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Leon Market Compass" />
+    <meta property="og:image" content={new URL(url(`og-${lang}.jpg`), Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t('og.imageAlt')} />
+    <meta name="twitter:card" content="summary_large_image" />
     <slot name="head" />
     <!-- Theme: applied before the page is drawn, to avoid a flash. The choice stays in this browser
          (localStorage), is never sent anywhere, and is not a cookie. -->

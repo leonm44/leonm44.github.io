@@ -16,6 +16,7 @@ const fr: Dict = {
   'nav.candlesticks': 'Lire les bougies',
   'nav.methodology': 'Méthodologie',
   'lang.label': 'Langue',
+  'og.imageAlt': 'Leon Market Compass : comprendre les marchés, une bougie à la fois. Six ETF, mis à jour chaque jour de bourse.',
   'theme.toLight': 'Passer en mode clair',
   'theme.toDark': 'Passer en mode sombre',
   'brand.label': "Leon Market Compass, page d'accueil",

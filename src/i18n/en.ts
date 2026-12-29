@@ -13,6 +13,7 @@ const en = {
   'nav.candlesticks': 'Candlesticks 101',
   'nav.methodology': 'Methodology',
   'lang.label': 'Language',
+  'og.imageAlt': 'Leon Market Compass: understand the markets one candle at a time. Six ETFs, updated every trading day.',
   'theme.toLight': 'Switch to light mode',
   'theme.toDark': 'Switch to dark mode',
   'brand.label': 'Leon Market Compass, home',
