@@ -23,7 +23,14 @@ export const UNIVERSE = [
   E('newenergy', 'theme', 'NRJ', 'FR0010524777', 'New energy', 'Énergies nouvelles'),
   E('water', 'theme', 'WAT', 'FR0010527275', 'Water', 'Eau'),
   E('govbonds', 'asset', 'EGOV', 'LU1437018598', 'Euro government bonds', "Obligations d'État zone euro"),
-  E('cash', 'asset', 'CSH2', 'LU1190417599', 'Money market (€STR)', 'Monétaire (€STR)'),
+  {
+    ...E('cash', 'asset', 'CSH2', 'LU1190417599', 'Money market (€STR)', 'Monétaire (€STR)'),
+    // Trend and RSI are meaningless for a fund that rises a little every day.
+    note: {
+      en: 'Money-market fund: it rises a little every day, so trend and RSI tell nothing useful here.',
+      fr: "Placement monétaire : il monte un peu chaque jour, donc la tendance et le RSI ne disent rien d'utile ici.",
+    },
+  },
   E('realestate', 'asset', 'EPRE', 'LU1681039480', 'European listed real estate', 'Immobilier coté européen'),
   E('commodities', 'asset', 'CRB', 'LU1829218749', 'Commodities ex-agriculture', 'Matières premières hors agriculture'),
 ];
