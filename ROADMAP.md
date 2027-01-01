@@ -18,6 +18,7 @@
 - About page (first name only), linked from the footer next to the legal notice
 - Light / dark mode: button in the header, follows the system setting on first visit, choice remembered in the browser only
 - Social preview card: 1200x630 image per language (real MSCI World candles), Open Graph and Twitter tags
+- "My watchlist" page: pick up to 3 ETFs among 24 (the 6 tracked + 18 Euronext Paris ETFs fetched by the same pipeline), code in the page address, nothing stored
 - Google Search Console: site verified, sitemap.xml (all pages, both languages, hreflang) and robots.txt
 - Full French version under /fr/ (EN | FR switch in the header, hreflang alternates, French automatic commentary)
 
@@ -31,11 +32,7 @@
        must be updated (the site would no longer be strictly "non-commercial"). *~5 min once the account exists*
 3. [ ] **"Case study" page** — the project told like a job interview: the problem, the technical choices, how the
        figures were verified, what went wrong and what was learned. The page a recruiter reads first. *~30 min including review*
-4. [ ] **Personal watchlist page** — the visitor picks 3 ETFs and gets a unique code (no account, no sign-up).
-        Static-site design: the code itself encodes the choice (e.g. `leonm44.github.io/my#k7f2`), so nothing is
-        stored on a server and no personal data is collected. Entering the code or opening the link restores the
-        page. Open question: limit the choice to the 6 tracked ETFs, or extend the data pipeline to a wider list. *~30–45 min*
-5. [ ] **Core/satellite portfolio simulator with backtest** — the visitor sets weights across the six ETFs and the
+4. [ ] **Core/satellite portfolio simulator with backtest** — the visitor sets weights across the six ETFs and the
         site computes past performance, volatility and worst drawdown of the mix, with rebalancing options. Shows real
         analyst reasoning, not just charts. *~1 h, mostly checking the maths*
 

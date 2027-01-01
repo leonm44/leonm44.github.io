@@ -62,7 +62,13 @@ export const OUT = new URL('../../src/data/market.json', import.meta.url);
  * seriesById: { [etfId]: [{d,o,h,l,c,v}] } sorted by date ascending.
  * source: data source description shown in the footer, as { en, fr }.
  */
-export async function writeMarket(seriesById, { source, sample = false }) {
+/** Compact record for the watchlist page: what a card shows, nothing more. */
+export function summarize(bars) {
+  const a = analyze(bars);
+  return { asOf: a.asOf, last: a.last, perf: a.perf, vol: a.vol, mdd1y: a.mdd1y, trend: a.trend, rsi: a.rsi, spark: bars.slice(-63).map((b) => b.c) };
+}
+
+export async function writeMarket(seriesById, { source, sample = false, universe = {} }) {
   const etfs = {};
   for (const [id, bars] of Object.entries(seriesById)) etfs[id] = analyze(bars);
   const payload = {
@@ -72,6 +78,7 @@ export async function writeMarket(seriesById, { source, sample = false }) {
     etfs,
     correlation: correlationMatrix(seriesById, 252),
     downloads: await writeCsv(seriesById),
+    universe: Object.fromEntries(Object.entries(universe).map(([id, bars]) => [id, summarize(bars)])),
   };
   await mkdir(new URL('.', OUT), { recursive: true });
   await writeFile(OUT, JSON.stringify(payload));

@@ -15,6 +15,7 @@ const fr: Dict = {
   'nav.satellite': 'Satellites',
   'nav.candlesticks': 'Lire les bougies',
   'nav.methodology': 'Méthodologie',
+  'nav.watchlist': 'Ma sélection',
   'lang.label': 'Langue',
   'og.imageAlt': 'Leon Market Compass : comprendre les marchés, une bougie à la fois. Six ETF, mis à jour chaque jour de bourse.',
   'theme.toLight': 'Passer en mode clair',
@@ -46,6 +47,36 @@ const fr: Dict = {
   'perf.m1': '1 mois',
   'perf.ytd': '1er janv.',
   'perf.y1': '1 an',
+
+  // Ma sélection
+  'watch.title': 'Ma sélection',
+  'watch.description': "Choisissez jusqu'à trois ETF parmi 24 et ne suivez que ceux-là. Sans compte : votre sélection tient dans un petit code dans l'adresse de la page.",
+  'watch.eyebrow': 'Votre propre sélection',
+  'watch.lead': (n, max) =>
+    `Choisissez jusqu'à ${max} ETF parmi ${n} : les 6 suivis en détail sur ce site, plus 18 autres (régions, secteurs, obligations, immobilier, matières premières). Sans compte et sans rien enregistrer : votre sélection est un petit code dans l'adresse de la page, à mettre en favori ou à partager.`,
+  'watch.codeLabel': 'Votre code',
+  'watch.copyLink': 'Copier le lien',
+  'watch.copied': 'Lien copié',
+  'watch.enterLabel': 'Ouvrir un code',
+  'watch.enterPlaceholder': 'CW8-PUST-GOLD',
+  'watch.open': 'Ouvrir',
+  'watch.empty': (max) => `Aucun ETF choisi pour l'instant : cochez-en jusqu'à ${max} dans la liste ci-dessous.`,
+  'watch.chooseTitle': (max) => `Choisissez jusqu'à ${max} ETF`,
+  'watch.chooseHint': (max) => `Cochez une case pour ajouter un ETF, décochez-la pour le retirer. ${max} au maximum, pour que la page reste lisible.`,
+  'watch.groupTitle': {
+    core: 'Cœur',
+    satellite: 'Satellites',
+    region: 'Pays et régions',
+    theme: 'Secteurs et thèmes',
+    asset: "Autres classes d'actifs",
+  },
+  'watch.group': { core: 'cœur', satellite: 'satellite', region: 'région', theme: 'thème', asset: "classe d'actifs" },
+  'watch.sparkLabel': 'Évolution du cours sur trois mois',
+  'watch.asOf': (date) => `Clôture du ${date}`,
+  'watch.details': 'Analyse complète →',
+  'watch.unavailable': "Indisponible aujourd'hui : le cours n'a pas pu être téléchargé.",
+  'watch.note': (ok, total) =>
+    `Tous des ETF Amundi cotés en euros sur Euronext Paris. Mêmes données que le reste du site (Euronext, Yahoo Finance en secours), mises à jour chaque soir de bourse ; ${ok} des ${total} ETF supplémentaires disponibles aujourd'hui. Ce n'est pas un conseil en investissement : cette liste donne des exemples, pas des recommandations.`,
 
   // Accueil
   'home.description':

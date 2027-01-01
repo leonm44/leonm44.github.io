@@ -1,0 +1,228 @@
+---
+// "My watchlist" (/watchlist and /fr/watchlist): the visitor picks up to three
+// ETFs among the 6 tracked ones and the 18 of the wider universe
+// (src/data/universe.mjs). The choice lives only in the page address
+// (#CW8-PUST-GOLD): no account, nothing stored, nothing sent anywhere.
+// Every card is rendered at build time; a small script shows the chosen ones.
+import Base from '../layouts/Base.astro';
+import Sparkline from '../components/Sparkline.astro';
+import market from '../data/market.json';
+import { etfsIn } from '../data/etfs.mjs';
+import { UNIVERSE } from '../data/universe.mjs';
+import { formatters, tone } from '../lib/format';
+import { localizedUrl, useTranslations, type Lang } from '../i18n';
+import { pick } from '../i18n/localize.mjs';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const { pct, eur, longDate } = formatters(lang);
+const m: any = market;
+const MAX = 3;
+
+type Item = { code: string; name: string; group: string; isin?: string; href?: string; data: any };
+const tracked: Item[] = etfsIn(lang).map((e: any) => ({
+  code: e.ticker,
+  name: e.short,
+  group: e.sleeve,
+  href: localizedUrl(lang, `/${e.sleeve}#${e.id}`),
+  data: m.etfs[e.id] && { ...m.etfs[e.id], spark: m.etfs[e.id].spark.slice(-63) },
+}));
+const wider: Item[] = UNIVERSE.map((e) => ({ code: e.ticker, name: pick(e.short, lang), group: e.group, isin: e.isin, data: m.universe?.[e.id] }));
+const items = [...tracked, ...wider];
+const groups = ['core', 'satellite', 'region', 'theme', 'asset'].map((g) => ({ g, items: items.filter((i) => i.group === g) }));
+const available = wider.filter((i) => i.data).length;
+---
+
+<Base lang={lang} title={t('watch.title')} description={t('watch.description')}>
+  <section class="intro">
+    <div class="wrap">
+      <div class="eyebrow">{t('watch.eyebrow')}</div>
+      <h1>{t('watch.title')}</h1>
+      <p class="lead">{t('watch.lead')(items.length, MAX)}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="codebar panel" data-codebar hidden>
+        <div>
+          <div class="faint small">{t('watch.codeLabel')}</div>
+          <output class="mono code" data-code>—</output>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn ghost" data-copy data-done={t('watch.copied')}>{t('watch.copyLink')}</button>
+          <form data-enter>
+            <label class="sr" for="code-in">{t('watch.enterLabel')}</label>
+            <input id="code-in" class="mono" name="code" placeholder={t('watch.enterPlaceholder')} autocomplete="off" spellcheck="false" />
+            <button type="submit" class="btn ghost">{t('watch.open')}</button>
+          </form>
+        </div>
+      </div>
+
+      <p class="empty panel" data-empty hidden>{t('watch.empty')(MAX)}</p>
+
+      <div class="grid grid-3 cards" data-cards>
+        {
+          items.map((i) => (
+            <article class="card panel" data-card={i.code}>
+              <div class="head">
+                <div>
+                  <div class="name">{i.name}</div>
+                  <div class="sub mono">
+                    {i.code} · {t('watch.group')[i.group]}
+                  </div>
+                </div>
+                {i.data && (
+                  <div class="price">
+                    <div class="mono">{eur(i.data.last)}</div>
+                    <div class={`mono small ${tone(i.data.perf.d1)}`}>
+                      {pct(i.data.perf.d1, 2)} {t('perf.d1')}
+                    </div>
+                  </div>
+                )}
+              </div>
+              {i.data ? (
+                <>
+                  <Sparkline values={i.data.spark} label={t('watch.sparkLabel')} />
+                  <dl class="perf">
+                    <div><dt>{t('perf.m1')}</dt><dd class={tone(i.data.perf.m1)}>{pct(i.data.perf.m1)}</dd></div>
+                    <div><dt>{t('perf.ytd')}</dt><dd class={tone(i.data.perf.ytd)}>{pct(i.data.perf.ytd)}</dd></div>
+                    <div><dt>{t('perf.y1')}</dt><dd class={tone(i.data.perf.y1)}>{pct(i.data.perf.y1)}</dd></div>
+                  </dl>
+                  <div class="tags">
+                    <span class={`pill ${i.data.trend === 'Uptrend' ? 'up' : i.data.trend === 'Downtrend' ? 'down' : ''}`}>{t('trend')[i.data.trend]}</span>
+                    <span class="pill">RSI {i.data.rsi?.toFixed(0)}</span>
+                  </div>
+                  <div class="foot faint small">
+                    {t('watch.asOf')(longDate(i.data.asOf))}
+                    {i.href ? <a href={i.href}>{t('watch.details')}</a> : <span class="mono">{i.isin}</span>}
+                  </div>
+                </>
+              ) : (
+                <p class="faint">{t('watch.unavailable')}</p>
+              )}
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{t('watch.chooseTitle')(MAX)}</h2>
+      <p class="muted" data-hint>{t('watch.chooseHint')(MAX)}</p>
+      <div class="chooser" data-max={MAX}>
+        {
+          groups.map(({ g, items }) => (
+            <fieldset class="panel">
+              <legend>{t('watch.groupTitle')[g]}</legend>
+              {items.map((i) => (
+                <label class="pick">
+                  <input type="checkbox" value={i.code} />
+                  <span>{i.name}</span>
+                  <span class="mono faint">{i.code}</span>
+                </label>
+              ))}
+            </fieldset>
+          ))
+        }
+      </div>
+      <p class="faint small note-src">{t('watch.note')(available, wider.length)}</p>
+    </div>
+  </section>
+</Base>
+
+<script is:inline define:vars={{ MAX }}>
+  (function () {
+    var boxes = [].slice.call(document.querySelectorAll('.chooser input[type=checkbox]'));
+    var cards = [].slice.call(document.querySelectorAll('[data-card]'));
+    var known = boxes.map(function (b) { return b.value; });
+    var codebar = document.querySelector('[data-codebar]');
+    var empty = document.querySelector('[data-empty]');
+    var out = document.querySelector('[data-code]');
+    var hint = document.querySelector('[data-hint]');
+    var copy = document.querySelector('[data-copy]');
+
+    function parse(text) {
+      var seen = [];
+      (text || '').toUpperCase().split(/[^A-Z0-9]+/).forEach(function (c) {
+        if (known.indexOf(c) >= 0 && seen.indexOf(c) < 0 && seen.length < MAX) seen.push(c);
+      });
+      return seen;
+    }
+    function current() {
+      return boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+    }
+    function show(codes, write) {
+      boxes.forEach(function (b) {
+        b.checked = codes.indexOf(b.value) >= 0;
+        b.disabled = !b.checked && codes.length >= MAX;
+      });
+      cards.forEach(function (c) {
+        var i = codes.indexOf(c.dataset.card);
+        c.hidden = i < 0;
+        c.style.order = i;
+      });
+      var code = codes.join('-');
+      out.textContent = code || '—';
+      codebar.hidden = false;
+      empty.hidden = codes.length > 0;
+      hint.classList.toggle('full', codes.length >= MAX);
+      if (write) history.replaceState(null, '', code ? '#' + code : location.pathname);
+    }
+
+    boxes.forEach(function (b) { b.addEventListener('change', function () { show(current(), true); }); });
+    document.querySelector('[data-enter]').addEventListener('submit', function (e) {
+      e.preventDefault();
+      show(parse(this.code.value), true);
+      this.code.value = '';
+    });
+    copy.addEventListener('click', function () {
+      var label = copy.textContent;
+      var done = function () { copy.textContent = copy.dataset.done; setTimeout(function () { copy.textContent = label; }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, function () {});
+    });
+    window.addEventListener('hashchange', function () { show(parse(location.hash.slice(1)), false); });
+    show(parse(location.hash.slice(1)), false);
+  })();
+</script>
+
+<style>
+  .intro { padding: 56px 0 8px; }
+  .small { font-size: 0.82rem; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .codebar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
+  .codebar[hidden], .empty[hidden], .card[hidden] { display: none; }
+  .code { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.04em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .actions form { display: flex; gap: 8px; }
+  .actions input {
+    width: 190px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg-2); color: var(--text); font-size: 0.9rem;
+  }
+  .btn { cursor: pointer; font: inherit; }
+  .empty { text-align: center; color: var(--muted); }
+  .card { display: flex; flex-direction: column; gap: 14px; }
+  .head { display: flex; justify-content: space-between; gap: 12px; }
+  .name { font-weight: 700; font-size: 1.08rem; }
+  .sub { color: var(--faint); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .price { text-align: right; }
+  .perf { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; gap: 8px; }
+  .perf dt { font-size: 0.72rem; color: var(--faint); font-family: var(--mono); }
+  .perf dd { margin: 0; font-family: var(--mono); font-weight: 600; }
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .foot { display: flex; justify-content: space-between; gap: 8px; margin-top: auto; }
+  .chooser { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin-top: 18px; }
+  fieldset { margin: 0; }
+  legend { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); padding: 0 6px; }
+  .pick { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 6px 2px; cursor: pointer; }
+  .pick input { accent-color: var(--accent); width: 16px; height: 16px; }
+  .pick:has(input:disabled) { opacity: 0.45; cursor: not-allowed; }
+  .pick .mono { font-size: 0.78rem; }
+  [data-hint].full { color: var(--accent); }
+  .note-src { margin-top: 18px; }
+</style>

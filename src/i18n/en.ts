@@ -12,6 +12,7 @@ const en = {
   'nav.satellite': 'Satellite',
   'nav.candlesticks': 'Candlesticks 101',
   'nav.methodology': 'Methodology',
+  'nav.watchlist': 'My watchlist',
   'lang.label': 'Language',
   'og.imageAlt': 'Leon Market Compass: understand the markets one candle at a time. Six ETFs, updated every trading day.',
   'theme.toLight': 'Switch to light mode',
@@ -43,6 +44,36 @@ const en = {
   'perf.m1': '1M',
   'perf.ytd': 'YTD',
   'perf.y1': '1Y',
+
+  // Watchlist
+  'watch.title': 'My watchlist',
+  'watch.description': 'Pick up to three ETFs among 24 and follow only those. No account: your selection is a short code in the page address.',
+  'watch.eyebrow': 'Your own selection',
+  'watch.lead': (n: number, max: number) =>
+    `Choose up to ${max} ETFs among ${n}: the 6 followed in detail on this site, plus 18 others (regions, sectors, bonds, real estate, commodities). No account and nothing stored: your selection is a short code in the page address, so you can bookmark it or share it.`,
+  'watch.codeLabel': 'Your code',
+  'watch.copyLink': 'Copy the link',
+  'watch.copied': 'Link copied',
+  'watch.enterLabel': 'Open a code',
+  'watch.enterPlaceholder': 'CW8-PUST-GOLD',
+  'watch.open': 'Open',
+  'watch.empty': (max: number) => `No ETF selected yet: tick up to ${max} in the list below.`,
+  'watch.chooseTitle': (max: number) => `Choose up to ${max} ETFs`,
+  'watch.chooseHint': (max: number) => `Tick a box to add an ETF, untick it to remove it. ${max} at most, to keep the page readable.`,
+  'watch.groupTitle': {
+    core: 'Core',
+    satellite: 'Satellite',
+    region: 'Countries and regions',
+    theme: 'Sectors and themes',
+    asset: 'Other asset classes',
+  },
+  'watch.group': { core: 'core', satellite: 'satellite', region: 'region', theme: 'theme', asset: 'asset class' },
+  'watch.sparkLabel': 'Three-month price trend',
+  'watch.asOf': (date: string) => `Close of ${date}`,
+  'watch.details': 'Full analysis →',
+  'watch.unavailable': 'Not available today: the price could not be downloaded.',
+  'watch.note': (ok: number, total: number) =>
+    `All Amundi ETFs listed on Euronext Paris, in euros. Same data as the rest of the site (Euronext, Yahoo Finance as a fallback), updated every trading evening; ${ok} of the ${total} extra ETFs available today. Not investment advice: this list shows examples, not recommendations.`,
 
   // Home
   'home.description':

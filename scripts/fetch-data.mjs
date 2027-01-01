@@ -10,6 +10,7 @@
 // with an error and nothing is published: GitHub Pages keeps the previous site.
 
 import { ETFS } from '../src/data/etfs.mjs';
+import { UNIVERSE } from '../src/data/universe.mjs';
 import { writeMarket } from './lib/write-market.mjs';
 import { fromEuronext, fromYahoo, clean } from './lib/sources.mjs';
 import { readHistory, writeHistory, mergeBars } from './lib/history.mjs';
@@ -54,6 +55,34 @@ for (const etf of ETFS) {
   if (!series[etf.id]) errors.push(`${etf.ticker}: ${tried.join(' | ')}`);
 }
 
+// Wider universe (watchlist page). Same sources, spaced out to stay polite with
+// Euronext; a product that fails is skipped, never blocking the publication.
+const universe = {};
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+for (const etf of UNIVERSE) {
+  await pause(1500);
+  const stored = await readHistory(etf.ticker);
+  for (const [name, fetcher] of SOURCES) {
+    try {
+      const fresh = clean(await fetcher(etf), `${etf.ticker} (${name})`);
+      universe[etf.id] = clean(mergeBars(stored, fresh), `${etf.ticker} (${name} + history)`);
+      await writeHistory(etf.ticker, universe[etf.id]);
+      console.log(`ok   ${etf.ticker.padEnd(5)} ${name.padEnd(13)} watchlist, last ${universe[etf.id].at(-1).d}`);
+      break;
+    } catch (e) {
+      console.warn(`warn ${etf.ticker.padEnd(5)} ${e.message}`);
+    }
+  }
+  if (!universe[etf.id] && stored.length) {
+    try {
+      universe[etf.id] = clean(stored, `${etf.ticker} (history)`);
+      console.warn(`warn ${etf.ticker.padEnd(5)} watchlist: using stored history, last ${stored.at(-1).d}`);
+    } catch {}
+  }
+  if (!universe[etf.id]) console.warn(`warn ${etf.ticker.padEnd(5)} watchlist: unavailable today`);
+}
+console.log(`watchlist universe: ${Object.keys(universe).length}/${UNIVERSE.length} available`);
+
 if (errors.length) {
   console.error(`\nFAILED for ${errors.length} product(s); market.json not written:\n  ${errors.join('\n  ')}`);
   process.exit(1);
@@ -61,6 +90,7 @@ if (errors.length) {
 
 const names = [...used].join(' + ');
 const payload = await writeMarket(series, {
+  universe,
   source: { en: `${names} (daily bars, Euronext Paris, EUR)`, fr: `${names} (cours quotidiens, Euronext Paris, EUR)` },
 });
 for (const [id, m] of Object.entries(payload.etfs))
