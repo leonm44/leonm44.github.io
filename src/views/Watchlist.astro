@@ -22,7 +22,7 @@ const { pct, eur, longDate } = formatters(lang);
 const m: any = market;
 const MAX = 3;
 
-type Item = { code: string; name: string; group: string; isin?: string; href?: string; data: any };
+type Item = { code: string; name: string; group: string; isin?: string; href?: string; note?: string; data: any };
 const tracked: Item[] = etfsIn(lang).map((e: any) => ({
   code: e.ticker,
   name: e.short,
@@ -30,7 +30,14 @@ const tracked: Item[] = etfsIn(lang).map((e: any) => ({
   href: localizedUrl(lang, `/${e.sleeve}#${e.id}`),
   data: m.etfs[e.id] && { ...m.etfs[e.id], spark: m.etfs[e.id].spark.slice(-63) },
 }));
-const wider: Item[] = UNIVERSE.map((e) => ({ code: e.ticker, name: pick(e.short, lang), group: e.group, isin: e.isin, data: m.universe?.[e.id] }));
+const wider: Item[] = UNIVERSE.map((e: any) => ({
+  code: e.ticker,
+  name: pick(e.short, lang),
+  group: e.group,
+  isin: e.isin,
+  note: e.note ? pick(e.note, lang) : undefined,
+  data: m.universe?.[e.id],
+}));
 const items = [...tracked, ...wider];
 const groups = ['core', 'satellite', 'region', 'theme', 'asset'].map((g) => ({ g, items: items.filter((i) => i.group === g) }));
 const available = wider.filter((i) => i.data).length;
@@ -92,10 +99,14 @@ const available = wider.filter((i) => i.data).length;
                     <div><dt>{t('perf.ytd')}</dt><dd class={tone(i.data.perf.ytd)}>{pct(i.data.perf.ytd)}</dd></div>
                     <div><dt>{t('perf.y1')}</dt><dd class={tone(i.data.perf.y1)}>{pct(i.data.perf.y1)}</dd></div>
                   </dl>
-                  <div class="tags">
-                    <span class={`pill ${i.data.trend === 'Uptrend' ? 'up' : i.data.trend === 'Downtrend' ? 'down' : ''}`}>{t('trend')[i.data.trend]}</span>
-                    <span class="pill">RSI {i.data.rsi?.toFixed(0)}</span>
-                  </div>
+                  {i.note ? (
+                    <p class="faint small nomargin">{i.note}</p>
+                  ) : (
+                    <div class="tags">
+                      <span class={`pill ${i.data.trend === 'Uptrend' ? 'up' : i.data.trend === 'Downtrend' ? 'down' : ''}`}>{t('trend')[i.data.trend]}</span>
+                      <span class="pill">RSI {i.data.rsi?.toFixed(0)}</span>
+                    </div>
+                  )}
                   <div class="foot faint small">
                     {t('watch.asOf')(longDate(i.data.asOf))}
                     {i.href ? <a href={i.href}>{t('watch.details')}</a> : <span class="mono">{i.isin}</span>}
@@ -194,6 +205,7 @@ const available = wider.filter((i) => i.data).length;
 <style>
   .intro { padding: 56px 0 8px; }
   .small { font-size: 0.82rem; }
+  .nomargin { margin: 0; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .codebar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
   .codebar[hidden], .empty[hidden], .card[hidden] { display: none; }
